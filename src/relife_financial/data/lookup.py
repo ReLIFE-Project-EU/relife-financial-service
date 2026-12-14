@@ -168,8 +168,17 @@ def supported_actions() -> list[str]:
 
 
 def compute_capex(country: str, actions: list) -> float:
+    """Total CAPEX (EUR): the sum of the ``compute_capex_breakdown`` rows."""
+    return sum((row["cost"] for row in compute_capex_breakdown(country, actions)), 0.0)
+
+
+def compute_capex_breakdown(country: str, actions: list) -> list[dict]:
     """
-    Compute total CAPEX (EUR) for a renovation package in the given country.
+    Price each action of a renovation package in the given country.
+
+    Returns one row per action, in request order, with ``action``,
+    ``unit_price``, ``unit`` ("EUR/m2", "EUR/kW", or "EUR" for a unit price
+    that does not scale), ``quantity`` (None for "EUR") and ``cost`` (EUR).
 
     Parameters
     ----------
@@ -193,7 +202,7 @@ def compute_capex(country: str, actions: list) -> float:
             f"Supported: {', '.join(supported_countries())}"
         )
 
-    total = 0.0
+    breakdown: list[dict] = []
     for act in actions:
         action_name: str = act.action
         if action_name not in _AREA_ACTIONS and action_name not in _CAPACITY_ACTIONS:
@@ -218,18 +227,27 @@ def compute_capex(country: str, actions: list) -> float:
                 raise ValueError(
                     f"No price_m2 data for country='{country}', action='{action_name}'."
                 )
-            total += statistics.mean(prices) * act.area_m2
+            unit_price, unit, quantity = statistics.mean(prices), "EUR/m2", act.area_m2
 
         else:  # capacity-based
             if act.capacity_kw is None:
                 raise ValueError(f"capacity_kw is required for action '{action_name}'.")
             kw_prices = [r["price_kw"] for r in candidates if r["price_kw"]]
             if kw_prices:
-                total += statistics.mean(kw_prices) * act.capacity_kw
+                unit_price, unit, quantity = statistics.mean(kw_prices), "EUR/kW", act.capacity_kw
             else:  # Only a unit price is listed (Slovakia's condensing boiler)
-                total += statistics.mean(r["price_fixed"] for r in candidates)
+                unit_price = statistics.mean(r["price_fixed"] for r in candidates)
+                unit, quantity = "EUR", None
 
-    return total
+        breakdown.append({
+            "action": action_name,
+            "unit_price": unit_price,
+            "unit": unit,
+            "quantity": quantity,
+            "cost": unit_price if quantity is None else unit_price * quantity,
+        })
+
+    return breakdown
 
 
 def compute_opex(country: str, actions: list) -> float:
