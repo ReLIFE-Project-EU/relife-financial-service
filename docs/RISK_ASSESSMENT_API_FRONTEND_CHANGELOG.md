@@ -361,6 +361,7 @@ New equivalent (incentive fields have no direct equivalent — omit or encode in
 |-------|------|-------------|
 | `capex` | float | CAPEX value used in the simulation (either the supplied value or the lookup result) |
 | `capex_from_lookup` | bool | `true` if `capex` was resolved from the reference data; `false` if supplied explicitly |
+| `capex_breakdown` | list[object] | Only when `capex_from_lookup` is `true`. One entry per renovation action, in request order: `action`, `unit_price`, `unit` (`EUR/m2`, `EUR/kW`, or `EUR` for a unit price that does not scale), `quantity` (`null` when `unit` is `EUR`) and `cost`. The `cost` values sum to `capex` |
 | `annual_energy_savings` | float | Echo of input energy savings |
 | `annual_maintenance_cost` | float | Annual O&M cost used in the simulation (either supplied or lookup result) |
 | `opex_from_lookup` | bool | `true` if `annual_maintenance_cost` was resolved from the reference data; `false` if supplied explicitly |

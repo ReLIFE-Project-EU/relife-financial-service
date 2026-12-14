@@ -9,6 +9,7 @@ import pytest
 from relife_financial.data.lookup import (
     ALL_ACTIONS,
     compute_capex,
+    compute_capex_breakdown,
     compute_opex,
     supported_actions,
     supported_countries,
@@ -136,6 +137,24 @@ def test_capex_multi_action_is_sum_of_parts():
         ],
     )
     assert pytest.approx(combined, rel=1e-9) == wall + hp
+
+
+def test_capex_breakdown_rows_account_for_the_total():
+    actions = [
+        _Action("Wall insulation", area_m2=120.0),
+        _Action("PV", capacity_kw=4.0),
+        _Action("Condensing boiler", capacity_kw=14.0),  # unit price only in Slovakia
+    ]
+    rows = compute_capex_breakdown("Slovakia", actions)
+
+    assert [row["action"] for row in rows] == [act.action for act in actions]
+    assert sum(row["cost"] for row in rows) == pytest.approx(compute_capex("Slovakia", actions))
+    for row, act in zip(rows[:2], actions[:2]):
+        assert row["quantity"] == (act.area_m2 or act.capacity_kw)
+        assert row["cost"] == pytest.approx(row["unit_price"] * row["quantity"])
+    fixed = rows[2]
+    assert (fixed["unit"], fixed["quantity"]) == ("EUR", None)
+    assert fixed["cost"] == fixed["unit_price"]
 
 
 # ---------------------------------------------------------------------------
