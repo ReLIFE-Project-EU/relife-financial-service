@@ -5,7 +5,8 @@ This service estimates the financial returns and risks of building renovation in
 ## What it provides
 
 - `POST /risk-assessment` compares financing schemes, including own funds, loans, energy service contracts, and crowdfunding. Monte Carlo simulations return net present value, internal rate of return, return on investment, and simple or discounted payback periods, with uncertainty statistics.
-- Investment and annual maintenance costs can be supplied directly or calculated from country-specific reference data and the selected renovation works.
+- `POST /cost-estimate` prices a renovation package by target U-value and installed capacity. Each price says what it covers, where it came from, and whether it is a rough estimate.
+- Investment and annual maintenance costs can be supplied directly to `/risk-assessment`, or priced with the same rules from the selected renovation works.
 - `POST /arv` estimates after-renovation value and, when baseline energy consumption is supplied, the change in property value. The model was trained on Greek property data. Valuations for other countries also use this Greek-market model.
 
 Output detail ranges from homeowner summaries to distributions for professional analysis.

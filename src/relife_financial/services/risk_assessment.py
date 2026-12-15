@@ -9,7 +9,7 @@ import asyncio
 import math
 import sys
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 # Add Indicator Modules to path
 indicator_modules_path = Path(__file__).parent.parent / "Indicator Modules"
@@ -22,12 +22,13 @@ from simulation_engine import (
     get_kpi_results,
 )
 
-from ..data.lookup import compute_capex_breakdown, compute_opex
 from ..models.risk_assessment import (
     OutputLevel,
     RiskAssessmentRequest,
     RiskAssessmentResponse,
 )
+from ..pricing.catalogue import Catalogue, get_catalogue
+from .cost_estimate import estimate_costs
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -72,7 +73,9 @@ def _filter_by_output_level(scheme_data: Dict[str, Any], output_level: OutputLev
 # Main service function
 # ─────────────────────────────────────────────────────────────────────────────
 
-async def perform_risk_assessment(request: RiskAssessmentRequest) -> RiskAssessmentResponse:
+async def perform_risk_assessment(
+    request: RiskAssessmentRequest, catalogue: Optional[Catalogue] = None
+) -> RiskAssessmentResponse:
     """
     Perform multi-scheme Monte Carlo risk assessment.
 
@@ -89,21 +92,27 @@ async def perform_risk_assessment(request: RiskAssessmentRequest) -> RiskAssessm
     RuntimeError
         If the Monte Carlo simulation itself fails.
     """
-    # ── Resolve CAPEX / OPEX (lookup if not explicitly provided) ───────────────
+    # ── Resolve CAPEX / OPEX (same pricing rules as the cost estimate) ─────────
     capex_from_lookup = request.capex is None
     opex_from_lookup = request.annual_maintenance_cost is None
 
-    capex_breakdown = None
-    if capex_from_lookup:
-        capex_breakdown = compute_capex_breakdown(request.country, request.renovation_actions)
-        capex = sum((row["cost"] for row in capex_breakdown), 0.0)
+    estimate = None
+    if capex_from_lookup or opex_from_lookup:
+        estimate = estimate_costs(
+            catalogue or get_catalogue(),
+            request.country,
+            request.renovation_actions,
+            capex=request.capex,
+            annual_maintenance_cost=request.annual_maintenance_cost,
+        )
+        # A missing price is never simulated as zero.
+        if estimate.capex is None:
+            raise ValueError(f"CAPEX is unknown. {estimate.capex_reason}")
+        if estimate.capex <= 0:
+            raise ValueError("CAPEX is zero: the package needs no investment to assess.")
+        capex, opex = estimate.capex, estimate.annual_maintenance_cost
     else:
-        capex = request.capex
-
-    if opex_from_lookup:
-        opex = compute_opex(request.country, request.renovation_actions)
-    else:
-        opex = request.annual_maintenance_cost if request.annual_maintenance_cost is not None else 0.0
+        capex, opex = request.capex, request.annual_maintenance_cost
 
     # ── Convert scheme models to engine tuples ────────────────────────────────
     schemes = []
@@ -164,7 +173,12 @@ async def perform_risk_assessment(request: RiskAssessmentRequest) -> RiskAssessm
         "indicators_requested":     request.indicators,
         "n_sims":                   10000,
     })
-    if capex_breakdown is not None:
-        metadata["capex_breakdown"] = capex_breakdown
+    if estimate is not None and capex_from_lookup:
+        metadata["capex_breakdown"] = [
+            row.model_dump(mode="json") for row in estimate.capex_breakdown
+        ]
+        metadata["capex_dataset_version"] = estimate.capex_dataset_version
+        metadata["includes_rough_estimate"] = estimate.includes_rough_estimate
+        metadata["includes_comparable_countries"] = estimate.includes_comparable_countries
 
     return RiskAssessmentResponse(results=results, metadata=metadata)

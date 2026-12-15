@@ -50,6 +50,8 @@ The Risk Assessment endpoint (`POST /risk-assessment`) has been significantly up
 
 When `capex` and/or `annual_maintenance_cost` are omitted the API resolves them from built-in EU reference data (source: Danish Energy Agency / Eurostat, 2024–2025).
 
+> **Updated:** CAPEX is now priced with the rules of `POST /cost-estimate`. Each action may also carry `baseline_u_value`, `target_u_value` and `user_price_eur`; the OpenAPI docs (`/docs`) describe these fields and the pricing methods. `Wall insulation - additional` can no longer be requested, and a request whose CAPEX is unknown is rejected with `400`.
+
 #### `RenovationAction` object
 
 | Field | Type | Required | Description |
@@ -361,7 +363,8 @@ New equivalent (incentive fields have no direct equivalent — omit or encode in
 |-------|------|-------------|
 | `capex` | float | CAPEX value used in the simulation (either the supplied value or the lookup result) |
 | `capex_from_lookup` | bool | `true` if `capex` was resolved from the reference data; `false` if supplied explicitly |
-| `capex_breakdown` | list[object] | Only when `capex_from_lookup` is `true`. One entry per renovation action, in request order: `action`, `unit_price`, `unit` (`EUR/m2`, `EUR/kW`, or `EUR` for a unit price that does not scale), `quantity` (`null` when `unit` is `EUR`) and `cost`. The `cost` values sum to `capex` |
+| `capex_breakdown` | list[object] | Only when `capex_from_lookup` is `true`. One entry per renovation action, in request order: `action`, `unit_price`, `unit` (`EUR/m2`, `EUR/kW`, or `EUR` for a unit price that does not scale), `quantity`, `cost`, plus the pricing `method`, `reason`, specifications and source (see `/docs`). `unit` is `EUR` when `unit_price` is an installed total. The `cost` values sum to `capex` |
+| `capex_dataset_version`, `includes_rough_estimate`, `includes_comparable_countries` | string, bool, bool | Only when `capex_from_lookup` is `true` |
 | `annual_energy_savings` | float | Echo of input energy savings |
 | `annual_maintenance_cost` | float | Annual O&M cost used in the simulation (either supplied or lookup result) |
 | `opex_from_lookup` | bool | `true` if `annual_maintenance_cost` was resolved from the reference data; `false` if supplied explicitly |

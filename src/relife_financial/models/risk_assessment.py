@@ -9,6 +9,8 @@ from typing import Annotated, Any, Dict, List, Literal, Optional, Union
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from .cost_estimate import RenovationAction
+
 
 class OutputLevel(str, Enum):
     """
@@ -152,71 +154,6 @@ SchemeInput = Annotated[
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Renovation action model (used for optional CAPEX/OPEX lookup)
-# ─────────────────────────────────────────────────────────────────────────────
-
-_AREA_ACTIONS: frozenset[str] = frozenset({
-    "Wall insulation",
-    "Wall insulation - additional",
-    "Roof insulation - Accessible",
-    "Roof insulation - Makeover",
-    "Floor insulation",
-    "Windows",
-})
-_CAPACITY_ACTIONS: frozenset[str] = frozenset({
-    "Air-water Heat Pump",
-    "Condensing boiler",
-    "PV",
-    "Solar thermal panels",
-})
-
-
-class RenovationAction(BaseModel):
-    """A single renovation measure within a package, used for CAPEX/OPEX lookup."""
-
-    action: str = Field(
-        ...,
-        description=(
-            "Renovation work type. Must be one of the 10 supported action names: "
-            "'Wall insulation', 'Wall insulation - additional', "
-            "'Roof insulation - Accessible', 'Roof insulation - Makeover', "
-            "'Floor insulation', 'Windows', "
-            "'Air-water Heat Pump', 'Condensing boiler', 'PV', 'Solar thermal panels'."
-        ),
-    )
-    area_m2: Optional[float] = Field(
-        default=None, gt=0,
-        description="Surface area in m² — required for insulation and windows actions.",
-    )
-    capacity_kw: Optional[float] = Field(
-        default=None, gt=0,
-        description="Installed capacity in kW — required for HVAC, PV, and solar actions.",
-    )
-    material: Optional[str] = Field(
-        default=None,
-        description=(
-            "Optional material variant (e.g. EPS, MW, GW for wall insulation; "
-            "PVC, Al, Wood for windows). If omitted and multiple variants exist, "
-            "the average price across all materials is used."
-        ),
-    )
-
-    @model_validator(mode="after")
-    def check_quantity(self) -> RenovationAction:
-        all_actions = _AREA_ACTIONS | _CAPACITY_ACTIONS
-        if self.action not in all_actions:
-            raise ValueError(
-                f"Unknown action '{self.action}'. "
-                f"Supported: {sorted(all_actions)}"
-            )
-        if self.action in _AREA_ACTIONS and self.area_m2 is None:
-            raise ValueError(f"area_m2 is required for action '{self.action}'.")
-        if self.action in _CAPACITY_ACTIONS and self.capacity_kw is None:
-            raise ValueError(f"capacity_kw is required for action '{self.action}'.")
-        return self
-
-
-# ─────────────────────────────────────────────────────────────────────────────
 # Request / Response
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -228,7 +165,9 @@ class RiskAssessmentRequest(BaseModel):
         default=None, gt=0,
         description=(
             "Total capital expenditure (EUR). "
-            "If omitted, computed automatically from country + renovation_actions lookup."
+            "If omitted, priced from country + renovation_actions with the same "
+            "rules as POST /cost-estimate. The request is rejected when any "
+            "measure has no price."
         ),
         examples=[60000],
     )
@@ -269,7 +208,8 @@ class RiskAssessmentRequest(BaseModel):
         default=None,
         min_length=1,
         description=(
-            "Renovation package used to look up unit prices and O&M costs. "
+            "Renovation package to price. Each measure may carry U-values and "
+            "a user_price_eur, as in POST /cost-estimate. "
             "Required when capex or annual_maintenance_cost is not provided explicitly."
         ),
     )

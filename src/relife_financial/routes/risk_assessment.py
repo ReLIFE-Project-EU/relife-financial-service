@@ -19,6 +19,7 @@ from relife_financial.models.risk_assessment import (
     RiskAssessmentRequest,
     RiskAssessmentResponse,
 )
+from relife_financial.pricing.catalogue import CatalogueDep
 from relife_financial.services.risk_assessment import perform_risk_assessment
 
 router = APIRouter(tags=["risk-assessment"], prefix="/risk-assessment")
@@ -31,6 +32,7 @@ async def assess_project_risk(
     request: RiskAssessmentRequest,
     current_user: OptionalAuthenticatedUserDep,
     settings: SettingsDep,
+    catalogue: CatalogueDep,
 ) -> RiskAssessmentResponse:
     """
     Perform comprehensive Monte Carlo risk assessment for energy retrofit project.
@@ -51,7 +53,8 @@ async def assess_project_risk(
     ----------
     request : RiskAssessmentRequest
         Project parameters including:
-        - capex: Total investment cost (€)
+        - capex: Total investment cost (€). If omitted, priced from country +
+          renovation_actions with the rules of POST /cost-estimate
         - annual_energy_savings: Annual energy savings estimate (kWh/year)
         - annual_maintenance_cost: Yearly O&M cost (€)
         - project_lifetime: Project duration (years, max 30)
@@ -146,7 +149,7 @@ async def assess_project_risk(
         )
         
         # Perform the risk assessment
-        response = await perform_risk_assessment(request)
+        response = await perform_risk_assessment(request, catalogue)
         
         logger.info(
             "Risk assessment completed successfully",

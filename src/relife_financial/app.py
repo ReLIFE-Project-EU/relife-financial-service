@@ -4,7 +4,8 @@ from fastapi import FastAPI
 
 from relife_financial.config.logging import configure_logging
 from relife_financial.routes import auth, health
-from relife_financial.routes import risk_assessment, arv
+from relife_financial.routes import risk_assessment, arv, cost_estimate
+from relife_financial.pricing.catalogue import get_catalogue
 
 # Dynamically determine the package name
 package_name = __name__.split(".")[0]
@@ -18,6 +19,9 @@ except ImportError:
     __version__ = "development"
 
 configure_logging()
+
+# Validate the CAPEX catalogue before serving any price.
+get_catalogue()
 
 app = FastAPI(
     title="Financial Service APIs",
@@ -38,6 +42,9 @@ app.include_router(auth.router)
 
 # Risk Assessment endpoint
 app.include_router(risk_assessment.router)
+
+# Cost estimate endpoint (CAPEX and maintenance, no simulation)
+app.include_router(cost_estimate.router)
 
 # After Renovation Value (ARV) endpoint
 app.include_router(arv.router)
