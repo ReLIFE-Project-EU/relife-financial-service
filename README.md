@@ -27,21 +27,18 @@ Calculation requests require `SUPABASE_URL`, `SUPABASE_KEY`, `KEYCLOAK_CLIENT_ID
 
 Run tests with `uv run --frozen pytest`.
 
-## Updating CAPEX/OPEX reference costs
+## CAPEX and OPEX reference data
 
-Each country has a single file in [data/countries](src/relife_financial/data/countries/) that contains both its CAPEX and OPEX data. The filename is the country’s uppercase ISO 3166-1 alpha-2 code, such as [ES.json](src/relife_financial/data/countries/ES.json) for Spain.
+The [reference dataset](src/relife_financial/data/countries/) lists prices by country and [renovation measure](src/relife_financial/data/enums.py). `POST /risk-assessment` uses these prices when a request omits CAPEX, OPEX or both.
 
-> [!IMPORTANT]
-> Set `country` once at the top of the file. [enums.py](src/relife_financial/data/enums.py) pairs each full country name with its code and lists the supported actions and units.
+- **CAPEX** is the upfront investment. Insulation and window prices vary by material and are quoted per m². Equipment prices are fixed or quoted per kW.
+- **OPEX** is the annual maintenance cost. Each equipment type has a flat rate regardless of capacity.
 
-- **Investment costs** go in `capex`, with one entry per action and material variant. Include the source and any available technical details, and keep the full precision of the quoted price.
-- **Equipment prices** can be fixed (EUR) or capacity-based (EUR/kW). When the source gives both a price and a power rating, set `unit_price` to `listed_price_eur / power_kw`.
-- **Missing prices** for area measures use `"unit_price": null`. If an action has no record at all, put its name in `absent`, as in [HR.json](src/relife_financial/data/countries/HR.json). If every action has a record, set `absent` to `[]`.
-- **Annual maintenance costs** go in `annual_cost_eur` for all four equipment actions. Each charge applies once per measure, regardless of capacity.
+Each country has one JSON file named after its two-letter code, such as [ES.json](src/relife_financial/data/countries/ES.json) for Spain. Update prices in the country’s file and cite the source of each new quote.
 
-> [!TIP]
-> Run `uv run --frozen pytest tests/test_cost_datasets.py` to check your edits. A missing or invalid country file prevents the API from starting.
+Check your changes with `uv run --frozen pytest tests/test_cost_datasets.py`.
 
-The initial prices came from [ReLIFE_CAPEX.xlsx](archive/capex-opex/ReLIFE_CAPEX.xlsx) and [ReLIFE_OPEX.xlsx](archive/capex-opex/ReLIFE_OPEX.xlsx). The API reads costs only from the country files.
+> [!NOTE]
+> The original prices came from the archived [CAPEX](archive/capex-opex/ReLIFE_CAPEX.xlsx) and [OPEX](archive/capex-opex/ReLIFE_OPEX.xlsx) Excel workbooks. The API now reads reference costs from the per-country JSON files.
 
 Licensed under [EUPL-1.2](LICENSE).
