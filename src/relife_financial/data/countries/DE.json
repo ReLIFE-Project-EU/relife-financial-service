@@ -1,0 +1,118 @@
+{
+  "country": "Germany",
+  "capex": [
+    {
+      "region": "General",
+      "action": "Wall insulation",
+      "material": "MW",
+      "thickness_cm": 10,
+      "lambda_mk_per_w": 0.033,
+      "unit": "EUR/m2",
+      "unit_price": 195.34,
+      "source": "Thilo Koch, Samuel Achenbach, André Müller,  Anpassung der Kostenfunktionen energierelevanter Bauund Anlagenteile bei der energetischen Modernisierung, 2024",
+      "source_link": "https://www.researchgate.net/publication/383122317_Anpassung_der_Kostenfunktionen_energierelevanter_Bau-_und_Anlagenteile_bei_der_energetischen_Modernisierung_von_Altbauten_auf_das_Preisniveau_2022_und_2023_Working_Paper"
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation - additional",
+      "material": "MW",
+      "thickness_cm": 2,
+      "lambda_mk_per_w": 0.033,
+      "unit": "EUR/m2",
+      "unit_price": 8.78,
+      "source": "Thilo Koch, Samuel Achenbach, André Müller,  Anpassung der Kostenfunktionen energierelevanter Bauund Anlagenteile bei der energetischen Modernisierung, 2024",
+      "source_link": "https://www.researchgate.net/publication/383122317_Anpassung_der_Kostenfunktionen_energierelevanter_Bau-_und_Anlagenteile_bei_der_energetischen_Modernisierung_von_Altbauten_auf_das_Preisniveau_2022_und_2023_Working_Paper"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Accessible",
+      "material": "MW",
+      "thickness_cm": 16,
+      "lambda_mk_per_w": 0.033,
+      "unit": "EUR/m2",
+      "unit_price": 94.24000000000001,
+      "source": "Thilo Koch, Samuel Achenbach, André Müller,  Anpassung der Kostenfunktionen energierelevanter Bauund Anlagenteile bei der energetischen Modernisierung, 2024",
+      "source_link": "https://www.researchgate.net/publication/383122317_Anpassung_der_Kostenfunktionen_energierelevanter_Bau-_und_Anlagenteile_bei_der_energetischen_Modernisierung_von_Altbauten_auf_das_Preisniveau_2022_und_2023_Working_Paper"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Makeover",
+      "material": "MW",
+      "thickness_cm": 16,
+      "lambda_mk_per_w": 0.033,
+      "unit": "EUR/m2",
+      "unit_price": 337.01,
+      "source": "Thilo Koch, Samuel Achenbach, André Müller,  Anpassung der Kostenfunktionen energierelevanter Bauund Anlagenteile bei der energetischen Modernisierung, 2024",
+      "source_link": "https://www.researchgate.net/publication/383122317_Anpassung_der_Kostenfunktionen_energierelevanter_Bau-_und_Anlagenteile_bei_der_energetischen_Modernisierung_von_Altbauten_auf_das_Preisniveau_2022_und_2023_Working_Paper"
+    },
+    {
+      "region": "General",
+      "action": "Floor insulation",
+      "material": "XPS",
+      "thickness_cm": 10,
+      "lambda_mk_per_w": 0.034,
+      "unit": "EUR/m2",
+      "unit_price": 111.64,
+      "source": "Thilo Koch, Samuel Achenbach, André Müller,  Anpassung der Kostenfunktionen energierelevanter Bauund Anlagenteile bei der energetischen Modernisierung, 2024",
+      "source_link": "https://www.researchgate.net/publication/383122317_Anpassung_der_Kostenfunktionen_energierelevanter_Bau-_und_Anlagenteile_bei_der_energetischen_Modernisierung_von_Altbauten_auf_das_Preisniveau_2022_und_2023_Working_Paper"
+    },
+    {
+      "region": "General",
+      "action": "Windows",
+      "uw_w_per_m2k": 0.95,
+      "unit": "EUR/m2",
+      "unit_price": 598.75,
+      "source": "Thilo Koch, Samuel Achenbach, André Müller,  Anpassung der Kostenfunktionen energierelevanter Bauund Anlagenteile bei der energetischen Modernisierung, 2024",
+      "source_link": "https://www.researchgate.net/publication/383122317_Anpassung_der_Kostenfunktionen_energierelevanter_Bau-_und_Anlagenteile_bei_der_energetischen_Modernisierung_von_Altbauten_auf_das_Preisniveau_2022_und_2023_Working_Paper"
+    },
+    {
+      "region": "General",
+      "action": "Air-water Heat Pump",
+      "power_kw": 20,
+      "unit": "EUR/kW",
+      "unit_price": 1717,
+      "listed_price_eur": 34340,
+      "source": "Deutsche Energie-Agentur GmbH, Technikkatalog Wärmeplanung, 2024",
+      "source_link": "https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fapi.kww-halle.de%2Ffileadmin%2Fuser_upload%2FTechnikkatalog_W%25C3%25A4rmeplanung_Version_1.1_August24_CC-BY.xlsx&wdOrigin=BROWSELINK"
+    },
+    {
+      "region": "General",
+      "action": "Condensing boiler",
+      "power_kw": 20,
+      "unit": "EUR/kW",
+      "unit_price": 354,
+      "listed_price_eur": 7080,
+      "source": "Deutsche Energie-Agentur GmbH, Technikkatalog Wärmeplanung, 2024",
+      "source_link": "https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fapi.kww-halle.de%2Ffileadmin%2Fuser_upload%2FTechnikkatalog_W%25C3%25A4rmeplanung_Version_1.1_August24_CC-BY.xlsx&wdOrigin=BROWSELINK"
+    },
+    {
+      "region": "General",
+      "action": "PV",
+      "power_kw": 5.7,
+      "unit": "EUR/kW",
+      "unit_price": 1350,
+      "listed_price_eur": 7695,
+      "source": "Photovoltaic Cost eXtremOS Short Report 2021",
+      "source_link": "https://extremos.ffe.de/pdf/ShortReport_PV-Cost.pdf"
+    },
+    {
+      "region": "General",
+      "action": "Solar thermal panels",
+      "power_kw": 10,
+      "collector_area_m2": 17.8,
+      "capacity_l": 500,
+      "unit": "EUR/kW",
+      "unit_price": 1004,
+      "listed_price_eur": 10040,
+      "source": "Deutsche Energie-Agentur GmbH, Technikkatalog Wärmeplanung, 2024",
+      "source_link": "https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fapi.kww-halle.de%2Ffileadmin%2Fuser_upload%2FTechnikkatalog_W%25C3%25A4rmeplanung_Version_1.1_August24_CC-BY.xlsx&wdOrigin=BROWSELINK"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 327.7440374479423,
+    "Condensing boiler": 192.90077792449785,
+    "PV": 94.55314484615556,
+    "Solar thermal panels": 46.25261141971487
+  }
+}

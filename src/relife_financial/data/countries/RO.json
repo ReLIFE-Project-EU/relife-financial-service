@@ -1,0 +1,109 @@
+{
+  "country": "Romania",
+  "capex": [
+    {
+      "region": "General",
+      "action": "Wall insulation",
+      "material": "EPS",
+      "thickness_cm": 10,
+      "lambda_mk_per_w": 0.038,
+      "unit": "EUR/m2",
+      "unit_price": 46,
+      "source": "Daibau.ro, Izolație exterioară - Preț fațadă casă 2025, 2025",
+      "source_link": "https://www.daibau.ro/preturi/fatade_case"
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation - additional",
+      "material": "EPS",
+      "thickness_cm": 2,
+      "lambda_mk_per_w": 0.038,
+      "unit": "EUR/m2",
+      "unit_price": 1.4,
+      "source": "Daibau.ro, Izolație exterioară - Preț fațadă casă 2025, 2025",
+      "source_link": "https://www.daibau.ro/preturi/fatade_case"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Accessible",
+      "material": "MW",
+      "thickness_cm": 16,
+      "unit": "EUR/m2",
+      "unit_price": 20.4,
+      "source": "Daibau.ro., Preț manoperă acoperiș 2025 ",
+      "source_link": "https://www.daibau.ro/preta/acoperisuri"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Makeover",
+      "material": "MW",
+      "thickness_cm": 16,
+      "unit": "EUR/m2",
+      "unit_price": 62.4,
+      "source": "Daibau.ro., Preț manoperă acoperiș 2025 ",
+      "source_link": "https://www.daibau.ro/preta/acoperisuri"
+    },
+    {
+      "region": "General",
+      "action": "Floor insulation",
+      "unit": "EUR/m2",
+      "unit_price": null
+    },
+    {
+      "region": "General",
+      "action": "Windows",
+      "material": "PVC",
+      "uw_w_per_m2k": 1.1,
+      "unit": "EUR/m2",
+      "unit_price": 170,
+      "source": "Ferestre direct.ro, Prețuri pentru ferestre termopane în 2025: la ce să fiți atenți?, 2025",
+      "source_link": "https://ferestredirect.ro/ro/blog-articole/preturi-ferestre-termopan-2025"
+    },
+    {
+      "region": "General",
+      "action": "Air-water Heat Pump",
+      "power_kw": 12,
+      "unit": "EUR/kW",
+      "unit_price": 500,
+      "listed_price_eur": 6000,
+      "source": "daibau.ro,Pompă de căldură preț, 2025",
+      "source_link": "https://www.daibau.ro/preturi/pompa_de_caldura"
+    },
+    {
+      "region": "General",
+      "action": "Condensing boiler",
+      "power_kw": 14,
+      "unit": "EUR/kW",
+      "unit_price": 221.41357142857143,
+      "listed_price_eur": 3099.79,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    },
+    {
+      "region": "General",
+      "action": "PV",
+      "unit": "EUR/kW",
+      "unit_price": 1510,
+      "source": "SolarPowerEurope, EU Solar Jobs Report, 2025",
+      "source_link": "infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07",
+      "source_hyperlink": "https://www.infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07"
+    },
+    {
+      "region": "General",
+      "action": "Solar thermal panels",
+      "power_kw": 4.2,
+      "unit": "EUR/kW",
+      "unit_price": 471.4833333333333,
+      "listed_price_eur": 1980.23,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 249.34006940312435,
+    "Condensing boiler": 146.75445149140836,
+    "PV": 76.20909236074701,
+    "Solar thermal panels": 31.837336591529432
+  }
+}

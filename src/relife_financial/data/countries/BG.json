@@ -1,0 +1,104 @@
+{
+  "country": "Bulgaria",
+  "capex": [
+    {
+      "region": "General",
+      "action": "Wall insulation",
+      "material": "MW",
+      "thickness_cm": 8,
+      "lambda_mk_per_w": 0.038,
+      "unit": "EUR/m2",
+      "unit_price": 55,
+      "source": "Daibau.bg. Фасади, цени. 2025 ",
+      "source_link": "https://www.daibau.bg/ceni/fasada"
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation - additional",
+      "unit": "EUR/m2",
+      "unit_price": null,
+      "source": "Own estimation"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Accessible",
+      "material": "GW",
+      "thickness_cm": 30,
+      "lambda_mk_per_w": 0.03,
+      "unit": "EUR/m2",
+      "unit_price": 23,
+      "source": "Daibau.bg. Изолация на мансарда, цени. 2025",
+      "source_link": "https://www.daibau.bg/ceni/izolatsiya_na_mansarda"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Makeover",
+      "unit": "EUR/m2",
+      "unit_price": null,
+      "source": "Own estimation"
+    },
+    {
+      "region": "General",
+      "action": "Floor insulation",
+      "material": "EPS",
+      "thickness_cm": 10,
+      "unit": "EUR/m2",
+      "unit_price": 71,
+      "source": "Own estimation"
+    },
+    {
+      "region": "General",
+      "action": "Windows",
+      "unit": "EUR/m2",
+      "unit_price": 116.58,
+      "source": "Own estimation"
+    },
+    {
+      "region": "General",
+      "action": "Air-water Heat Pump",
+      "power_kw": 7,
+      "unit": "EUR/kW",
+      "unit_price": 1289.3357142857144,
+      "listed_price_eur": 9025.35,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en",
+      "source_hyperlink": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants"
+    },
+    {
+      "region": "General",
+      "action": "Condensing boiler",
+      "power_kw": 14,
+      "unit": "EUR/kW",
+      "unit_price": 217.97714285714284,
+      "listed_price_eur": 3051.68,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    },
+    {
+      "region": "General",
+      "action": "PV",
+      "unit": "EUR/kW",
+      "unit_price": 1110,
+      "source": "SolarPowerEurope, EU Solar Jobs Report, 2025",
+      "source_link": "infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07",
+      "source_hyperlink": "https://www.infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07"
+    },
+    {
+      "region": "General",
+      "action": "Solar thermal panels",
+      "power_kw": 4.2,
+      "unit": "EUR/kW",
+      "unit_price": 460.3119047619047,
+      "listed_price_eur": 1933.31,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 245.47079888886952,
+    "Condensing boiler": 144.47710998447653,
+    "PV": 75.35859471827115,
+    "Solar thermal panels": 31.082997071009014
+  }
+}

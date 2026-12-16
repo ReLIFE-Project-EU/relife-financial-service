@@ -161,5 +161,4 @@ cashflow_distributions:
 - [x] **Step 2 — Cash-flow functions**: Implement 12 cash-flow functions across 4 families — ✅ in `simulation_engine.py`
 - [x] **Step 3 — Monte Carlo runner**: Port `get_kpi_results()` into `simulation_engine.py` with stochastic energy savings — ✅ `simulation_engine.py` replaced (42,863 bytes)
 - [x] **Step 4 — Route + service update**: Service fully rewritten; route docstring, examples, and logging updated — ✅ `services/risk_assessment.py` + `routes/risk_assessment.py` updated
-- [x] **Step 5 — Frontend changelog**: Breaking changes documented for frontend developer — ✅ `docs/RISK_ASSESSMENT_API_FRONTEND_CHANGELOG.md` created (request migration guide, all 12 scheme types with parameters, full response structure, migration checklist)
-- [x] **Step 6 — Architecture doc**: `docs/API_ARCHITECTURE.md` Risk Assessment section updated — ✅ module chain, input model, Monte Carlo description, output structure, example requests, design decisions, and module origin table all updated
+- [x] **Step 5 — Architecture doc** covers the [risk-assessment API](API_ARCHITECTURE.md#api-1--risk-assessment-post-risk-assessment), including requests, simulation and results.

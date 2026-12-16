@@ -1,8 +1,4 @@
-"""
-Validate that every data field referenced in the Visualization Guide
-(RISK_ASSESSMENT_API_FRONTEND_CHANGELOG.md) is present and correctly
-structured in the API response.
-"""
+"""Check the chart data returned for private and professional risk assessments."""
 import sys
 import asyncio
 from pathlib import Path
@@ -191,5 +187,5 @@ if FAIL:
     for f in FAIL:
         print(f"    ❌ {f}")
 else:
-    print("  ✅ All checks passed — visualization guide is fully doable.")
+    print("  All chart data checks passed.")
 print(f"{'='*60}")

@@ -1,0 +1,105 @@
+{
+  "country": "Slovakia",
+  "capex": [
+    {
+      "region": "General",
+      "action": "Wall insulation",
+      "material": "EPS",
+      "thickness_cm": 15,
+      "lambda_mk_per_w": 0.03,
+      "unit": "EUR/m2",
+      "unit_price": 77.31,
+      "source": "Saint-Gobain Weber. Cena za zateplenie domu. 2025",
+      "source_link": "https://www.sk.weber/aka-je-cena-zateplenia-domu"
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation - additional",
+      "material": "EPS",
+      "thickness_cm": 15,
+      "lambda_mk_per_w": 0.03,
+      "unit": "EUR/m2",
+      "unit_price": 14.21,
+      "source": "Saint-Gobain Weber. Cena za zateplenie domu. 2026",
+      "source_link": "https://www.sk.weber/aka-je-cena-zateplenia-domu"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Accessible",
+      "unit": "EUR/m2",
+      "unit_price": 27.6,
+      "source": "Slovenskej agentúry životného prostredia. Program Obnov Dom. Kalkulačka predpokladanej výšky príspevku na obnovu rodinného domu. 2025",
+      "source_link": "https://obnovdom.sk/"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Makeover",
+      "unit": "EUR/m2",
+      "unit_price": null
+    },
+    {
+      "region": "General",
+      "action": "Floor insulation",
+      "material": "XPS",
+      "thickness_cm": 10,
+      "lambda_mk_per_w": 0.035,
+      "unit": "EUR/m2",
+      "unit_price": 44,
+      "source": "Numiq.com. Cena za podlahárske práce. 2025",
+      "source_link": "https://numiq.com/sk/stavebne-prace/podlaharske-prace"
+    },
+    {
+      "region": "General",
+      "action": "Windows",
+      "material": "Al with TB",
+      "uw_w_per_m2k": 0.8,
+      "unit": "EUR/m2",
+      "unit_price": 801,
+      "source": "Slovenskej agentúry životného prostredia. Program Obnov Dom. Kalkulačka predpokladanej výšky príspevku na obnovu rodinného domu. 2025",
+      "source_link": "https://obnovdom.sk/"
+    },
+    {
+      "region": "General",
+      "action": "Air-water Heat Pump",
+      "power_kw": 1,
+      "unit": "EUR/kW",
+      "unit_price": 1092.5,
+      "listed_price_eur": 1092.5,
+      "source": "Slovenskej agentúry životného prostredia. Program Obnov Dom. Kalkulačka predpokladanej výšky príspevku na obnovu rodinného domu. 2026",
+      "source_link": "https://obnovdom.sk/"
+    },
+    {
+      "region": "General",
+      "action": "Condensing boiler",
+      "unit": "EUR",
+      "unit_price": 1725,
+      "source": "Slovenskej agentúry životného prostredia. Program Obnov Dom. Kalkulačka predpokladanej výšky príspevku na obnovu rodinného domu. 2027",
+      "source_link": "https://obnovdom.sk/"
+    },
+    {
+      "region": "General",
+      "action": "PV",
+      "unit": "EUR/kW",
+      "unit_price": 1080,
+      "source": "Slovenskej agentúry životného prostredia. Program Obnov Dom. Kalkulačka predpokladanej výšky príspevku na obnovu rodinného domu. 2028",
+      "source_link": "https://obnovdom.sk/"
+    },
+    {
+      "region": "General",
+      "action": "Solar thermal panels",
+      "power_kw": 4.2,
+      "unit": "EUR/kW",
+      "unit_price": 519.2047619047619,
+      "listed_price_eur": 2180.66,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 268.0197246257221,
+    "Condensing boiler": 157.74876129265758,
+    "PV": 80.85008708639641,
+    "Solar thermal panels": 35.05972879732501
+  }
+}
