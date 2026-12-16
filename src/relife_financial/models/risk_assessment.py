@@ -157,7 +157,7 @@ SchemeInput = Annotated[
 # Renovation action model (used for optional CAPEX/OPEX lookup)
 # ─────────────────────────────────────────────────────────────────────────────
 
-class RenovationAction(BaseModel):
+class RenovationMeasure(BaseModel):
     """A single renovation measure within a package, used for CAPEX/OPEX lookup."""
 
     action: str = Field(
@@ -184,19 +184,31 @@ class RenovationAction(BaseModel):
         ),
     )
 
-    @model_validator(mode="after")
-    def check_quantity(self) -> RenovationAction:
-        try:
-            action = Action(self.action)
-        except ValueError:
+    @field_validator("action")
+    @classmethod
+    def check_action(cls, name: str) -> str:
+        if name not in set(Action):
             raise ValueError(
-                f"Unknown action '{self.action}'. "
+                f"Unknown action '{name}'. "
                 f"Supported: {sorted(a.value for a in Action)}"
-            ) from None
+            )
+        return name
+
+    def require_quantity(self) -> None:
+        """Investment prices need an area or a capacity. Maintenance does not."""
+        action = Action(self.action)
         if action in AREA_ACTIONS and self.area_m2 is None:
             raise ValueError(f"area_m2 is required for action '{self.action}'.")
         if action in CAPACITY_ACTIONS and self.capacity_kw is None:
             raise ValueError(f"capacity_kw is required for action '{self.action}'.")
+
+
+class RenovationAction(RenovationMeasure):
+    """A measure whose quantity is always required."""
+
+    @model_validator(mode="after")
+    def check_quantity(self) -> RenovationAction:
+        self.require_quantity()
         return self
 
 

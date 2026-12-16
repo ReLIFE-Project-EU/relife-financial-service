@@ -32,7 +32,12 @@ class CapexBreakdownRow(TypedDict):
 _COSTS_BY_COUNTRY = load_costs()
 ALL_ACTIONS = sorted(action.value for action in Action)
 _COUNTRY_NAMES = {country.lower(): country for country in Country}
+_COUNTRY_NAMES |= {country.iso_code.lower(): country for country in Country}
 _COUNTRY_NAMES["czechia"] = Country.CZECH_REPUBLIC
+
+
+class PriceUnavailableError(ValueError):
+    """The reference data has no investment price for a measure."""
 
 
 def supported_countries() -> list[str]:
@@ -63,12 +68,30 @@ def compute_opex(country: str, actions: Sequence[ActionLike]) -> float:
     return sum(annual_costs.get(measure.action, 0.0) for measure in actions)
 
 
-def _costs_for_country(name: str) -> CountryCosts:
+def price_investment(country: Country, measure: ActionLike) -> CapexBreakdownRow | None:
+    """Price one measure, or return None when the reference data has no price."""
+    try:
+        return _price_measure(country, _COSTS_BY_COUNTRY[country], measure)
+    except PriceUnavailableError:
+        return None
+
+
+def annual_maintenance(country: Country, action: str) -> float | None:
+    """Annual maintenance cost of one measure. Area measures have none."""
+    return _COSTS_BY_COUNTRY[country].annual_cost_eur.get(action)
+
+
+def resolve_country(name: str) -> Country:
+    """Accept a full country name or an ISO 3166-1 alpha-2 code, ignoring case."""
     country = _COUNTRY_NAMES.get(name.strip().lower())
     if country is None:
         supported = ", ".join(supported_countries())
         raise ValueError(f"Country '{name}' is not supported. Supported: {supported}")
-    return _COSTS_BY_COUNTRY[country]
+    return country
+
+
+def _costs_for_country(name: str) -> CountryCosts:
+    return _COSTS_BY_COUNTRY[resolve_country(name)]
 
 
 def _resolve_action(name: str) -> Action:
@@ -87,7 +110,7 @@ def _price_measure(
     action = _resolve_action(measure.action)
     variants = costs.capex_by_action.get(action)
     if not variants:
-        raise ValueError(
+        raise PriceUnavailableError(
             f"No CAPEX data for country='{requested_country}', action='{action}'."
         )
 
@@ -97,7 +120,7 @@ def _price_measure(
     selected = _filter_by_material(variants, measure.material)
     rates = [entry.unit_price for entry in selected if entry.unit_price is not None]
     if not rates:
-        raise ValueError(
+        raise PriceUnavailableError(
             f"No price_m2 data for country='{requested_country}', action='{action}'."
         )
 
