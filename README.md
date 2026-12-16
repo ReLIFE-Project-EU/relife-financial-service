@@ -25,4 +25,22 @@ Open [API documentation](http://localhost:9090/docs); `GET /health` checks avail
 
 Calculation requests require `SUPABASE_URL`, `SUPABASE_KEY`, `KEYCLOAK_CLIENT_ID`, and `KEYCLOAK_CLIENT_SECRET` in the environment, even without an authentication token. Keep credentials server-side. See [configuration](src/relife_financial/config/settings.py) for authentication defaults.
 
-Run tests with `uv run --frozen pytest`. Licensed under [EUPL-1.2](LICENSE).
+Run tests with `uv run --frozen pytest`.
+
+## Updating CAPEX/OPEX reference costs
+
+Edit [capex.json](src/relife_financial/data/capex.json) or [opex.json](src/relife_financial/data/opex.json) directly.
+
+> [!IMPORTANT]
+> Use the country, action and unit names in [enums.py](src/relife_financial/data/enums.py).
+
+> [!TIP]
+> The API validates both files at startup, so invalid data fails early instead of causing problems later.
+
+- **CAPEX** has one entry per country, action and material variant. Include the source and any available technical details, and keep the full precision of the quoted price. For equipment with a listed price and power, `unit_price` (in EUR/kW) must equal `listed_price_eur / power_kw`. Fixed prices are in EUR.
+- **Missing prices** for area measures must be set explicitly with `"unit_price": null`. Keep the source and specifications if you have them. If there is no record at all for a country and action, list the pair in `absent` instead.
+- **OPEX** has one entry per country. Set `annual_cost_eur` for each of the four equipment actions. Each amount is applied once per measure, regardless of capacity.
+
+The [archived workbooks](archive/capex-opex/) are kept for reference only. The CAPEX/OPEX JSON files were generated from the original values saved in `ReLIFE_CAPEX.xlsx` and `ReLIFE_OPEX.xlsx`, and the API reads only these JSON files.
+
+Licensed under [EUPL-1.2](LICENSE).

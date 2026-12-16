@@ -9,6 +9,8 @@ from typing import Annotated, Any, Dict, List, Literal, Optional, Union
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from relife_financial.data.enums import AREA_ACTIONS, CAPACITY_ACTIONS, Action
+
 
 class OutputLevel(str, Enum):
     """
@@ -155,33 +157,14 @@ SchemeInput = Annotated[
 # Renovation action model (used for optional CAPEX/OPEX lookup)
 # ─────────────────────────────────────────────────────────────────────────────
 
-_AREA_ACTIONS: frozenset[str] = frozenset({
-    "Wall insulation",
-    "Wall insulation - additional",
-    "Roof insulation - Accessible",
-    "Roof insulation - Makeover",
-    "Floor insulation",
-    "Windows",
-})
-_CAPACITY_ACTIONS: frozenset[str] = frozenset({
-    "Air-water Heat Pump",
-    "Condensing boiler",
-    "PV",
-    "Solar thermal panels",
-})
-
-
 class RenovationAction(BaseModel):
     """A single renovation measure within a package, used for CAPEX/OPEX lookup."""
 
     action: str = Field(
         ...,
         description=(
-            "Renovation work type. Must be one of the 10 supported action names: "
-            "'Wall insulation', 'Wall insulation - additional', "
-            "'Roof insulation - Accessible', 'Roof insulation - Makeover', "
-            "'Floor insulation', 'Windows', "
-            "'Air-water Heat Pump', 'Condensing boiler', 'PV', 'Solar thermal panels'."
+            f"Renovation work type. Must be one of the {len(Action)} supported action names: "
+            f"{', '.join(repr(action.value) for action in Action)}."
         ),
     )
     area_m2: Optional[float] = Field(
@@ -203,15 +186,16 @@ class RenovationAction(BaseModel):
 
     @model_validator(mode="after")
     def check_quantity(self) -> RenovationAction:
-        all_actions = _AREA_ACTIONS | _CAPACITY_ACTIONS
-        if self.action not in all_actions:
+        try:
+            action = Action(self.action)
+        except ValueError:
             raise ValueError(
                 f"Unknown action '{self.action}'. "
-                f"Supported: {sorted(all_actions)}"
-            )
-        if self.action in _AREA_ACTIONS and self.area_m2 is None:
+                f"Supported: {sorted(a.value for a in Action)}"
+            ) from None
+        if action in AREA_ACTIONS and self.area_m2 is None:
             raise ValueError(f"area_m2 is required for action '{self.action}'.")
-        if self.action in _CAPACITY_ACTIONS and self.capacity_kw is None:
+        if action in CAPACITY_ACTIONS and self.capacity_kw is None:
             raise ValueError(f"capacity_kw is required for action '{self.action}'.")
         return self
 
