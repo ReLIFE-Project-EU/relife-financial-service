@@ -1,41 +1,35 @@
-"""Validation rules for the CAPEX and OPEX reference files.
-
-Entry models validate a single record. Dataset models check how the records
-fit together, including duplicates and gaps in coverage.
-"""
+"""Validate renovation prices and annual maintenance costs for one country."""
 
 import math
-from itertools import product
-from pathlib import Path
+from functools import cached_property
 from typing import Annotated, Self
 
-from pydantic import Field, StrictFloat, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictFloat,
+    field_validator,
+    model_validator,
+)
 
-from .dataset_io import DatasetModel, JsonDataset
 from .enums import AREA_ACTIONS, CAPACITY_ACTIONS, Action, Country, PriceUnit
-
-CAPEX_FILE = Path(__file__).with_name("capex.json")
-OPEX_FILE = Path(__file__).with_name("opex.json")
 
 PositiveNumber = Annotated[StrictFloat, Field(gt=0)]
 AnnualCost = Annotated[StrictFloat, Field(ge=0)]
 NonBlankText = Annotated[str, Field(pattern=r"\S")]
 
 
-class CountryAction(DatasetModel):
-    """The lookup key shared by all material variants of a measure."""
+class _CostModel(BaseModel):
+    """Reject misspelled fields and non-finite numbers at every level."""
 
-    country: Country
-    action: Action
-
-    @property
-    def key(self) -> tuple[Country, Action]:
-        return self.country, self.action
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
-class CapexEntry(CountryAction):
+class CapexEntry(_CostModel):
     """One renovation price, with the specifications and sources behind it."""
 
+    action: Action
     region: NonBlankText
     material: NonBlankText | None = None
 
@@ -100,78 +94,73 @@ class CapexEntry(CountryAction):
             raise ValueError("unit_price must equal listed_price_eur / power_kw.")
 
 
-class CapexDataset(JsonDataset):
-    """Every country and action pair must appear in either entries or absent.
+class CountryCosts(_CostModel):
+    """One country's investment prices and annual equipment maintenance costs.
 
-    An entry with a null price still carries its source and specifications.
-    The API distinguishes that case from a measure with no record at all.
+    A CAPEX quote with a null price preserves the original specifications.
+    Only actions with no quote at all belong in `absent`.
     """
 
-    entries: list[CapexEntry]
-    absent: list[CountryAction]
+    country: Country
+    capex: list[CapexEntry]
+    absent: list[Action]
+    annual_cost_eur: dict[Action, AnnualCost]
+
+    @cached_property
+    def capex_by_action(self) -> dict[Action, list[CapexEntry]]:
+        """Group material variants once for validation and subsequent lookups."""
+        variants: dict[Action, list[CapexEntry]] = {}
+        for entry in self.capex:
+            variants.setdefault(entry.action, []).append(entry)
+        return variants
 
     @model_validator(mode="after")
     def check_material_variants(self) -> Self:
-        """Material names must be distinct and their prices comparable for averaging."""
+        """Lookup matches materials ignoring case and can average their prices."""
         seen_variants = set()
-        units_by_measure = {}
-
-        for index, entry in enumerate(self.entries):
+        for index, entry in enumerate(self.capex):
             material = entry.material.lower() if entry.material else None
-            variant = (entry.key, material)
+            variant = (entry.action, material)
             if variant in seen_variants:
                 raise ValueError(
-                    f"entries.{index} duplicates {entry.country} / {entry.action}, "
-                    f"material {entry.material!r}."
+                    f"capex.{index} duplicates {entry.action}, material {entry.material!r}."
                 )
             seen_variants.add(variant)
 
-            previous_unit = units_by_measure.get(entry.key)
-            if previous_unit is not None and previous_unit != entry.unit:
+            first_variant = self.capex_by_action[entry.action][0]
+            if entry.unit != first_variant.unit:
                 raise ValueError(
-                    f"entries.{index} must use the same unit as other variants "
-                    f"of {entry.country} / {entry.action}."
+                    f"capex.{index} must use the same unit as other variants "
+                    f"of {entry.action}."
                 )
-            units_by_measure[entry.key] = entry.unit
-
         return self
 
     @model_validator(mode="after")
-    def check_coverage(self) -> Self:
-        covered = {entry.key for entry in self.entries}
-        for index, measure in enumerate(self.absent):
-            if measure.key in covered:
-                raise ValueError(
-                    f"absent.{index} duplicates {measure.country} / {measure.action}."
-                )
-            covered.add(measure.key)
+    def check_capex_coverage(self) -> Self:
+        """Account for each action once, either through its quotes or in absent."""
+        covered_actions = set(self.capex_by_action)
+        for index, action in enumerate(self.absent):
+            if action in covered_actions:
+                raise ValueError(f"absent.{index} duplicates {action}.")
+            covered_actions.add(action)
 
-        expected = set(product(Country, Action))
-        missing = expected - covered
+        missing = set(Action) - covered_actions
         if missing:
-            pairs = ", ".join(
-                f"{country} / {action}" for country, action in sorted(missing)
-            )
-            raise ValueError(f"Missing CAPEX pairs. Add to entries or absent: {pairs}")
+            names = ", ".join(sorted(missing))
+            raise ValueError(f"Missing actions. Add to capex or absent: {names}")
         return self
-
-
-class OpexEntry(DatasetModel):
-    """Annual maintenance costs for one country, in euros per equipment action."""
-
-    country: Country
-    annual_cost_eur: dict[Action, AnnualCost]
 
     @field_validator("annual_cost_eur", mode="before")
     @classmethod
-    def check_actions(cls, costs: object) -> object:
+    def check_maintenance_actions(cls, costs: object) -> object:
         # Check keys before enum conversion so a typo shows both the unexpected
         # name and the missing action. Pydantic handles incorrect value types.
         if not isinstance(costs, dict):
             return costs
 
-        missing = CAPACITY_ACTIONS - costs.keys()
-        unexpected = costs.keys() - CAPACITY_ACTIONS
+        supplied_actions = costs.keys()
+        missing = CAPACITY_ACTIONS - supplied_actions
+        unexpected = supplied_actions - CAPACITY_ACTIONS
 
         issues = []
         if missing:
@@ -182,24 +171,3 @@ class OpexEntry(DatasetModel):
         if issues:
             raise ValueError(". ".join(issues))
         return costs
-
-
-class OpexDataset(JsonDataset):
-    """Each supported country must have exactly one maintenance record."""
-
-    entries: list[OpexEntry]
-
-    @model_validator(mode="after")
-    def check_coverage(self) -> Self:
-        seen_countries = set()
-        for index, entry in enumerate(self.entries):
-            if entry.country in seen_countries:
-                raise ValueError(
-                    f"entries.{index} duplicates OPEX for {entry.country}."
-                )
-            seen_countries.add(entry.country)
-
-        missing = set(Country) - seen_countries
-        if missing:
-            raise ValueError(f"Missing OPEX countries: {', '.join(sorted(missing))}")
-        return self

@@ -4,7 +4,8 @@ import statistics
 from collections.abc import Sequence
 from typing import Protocol, TypedDict, runtime_checkable
 
-from .datasets import CAPEX_FILE, OPEX_FILE, CapexDataset, CapexEntry, OpexDataset
+from .dataset_io import load_costs
+from .datasets import CapexEntry, CountryCosts
 from .enums import Action, Country, PriceUnit
 
 
@@ -28,26 +29,7 @@ class CapexBreakdownRow(TypedDict):
     cost: float
 
 
-_CapexByAction = dict[Action, list[CapexEntry]]
-
-
-def _load_capex() -> dict[Country, _CapexByAction]:
-    """Keep all material variants together for each country's actions."""
-    by_country: dict[Country, _CapexByAction] = {country: {} for country in Country}
-    for entry in CapexDataset.load(CAPEX_FILE).entries:
-        prices = by_country[entry.country]
-        prices.setdefault(entry.action, []).append(entry)
-    return by_country
-
-
-def _load_opex() -> dict[Country, dict[Action, float]]:
-    dataset = OpexDataset.load(OPEX_FILE)
-    return {entry.country: entry.annual_cost_eur for entry in dataset.entries}
-
-
-_CAPEX_BY_COUNTRY = _load_capex()
-_OPEX_BY_COUNTRY = _load_opex()
-
+_COSTS_BY_COUNTRY = load_costs()
 ALL_ACTIONS = sorted(action.value for action in Action)
 _COUNTRY_NAMES = {country.lower(): country for country in Country}
 _COUNTRY_NAMES["czechia"] = Country.CZECH_REPUBLIC
@@ -71,22 +53,22 @@ def compute_capex_breakdown(
     country: str, actions: Sequence[ActionLike]
 ) -> list[CapexBreakdownRow]:
     """Price each measure in request order, keeping the caller's spelling in errors."""
-    prices = _CAPEX_BY_COUNTRY[_resolve_country(country)]
-    return [_price_measure(country, prices, measure) for measure in actions]
+    costs = _costs_for_country(country)
+    return [_price_measure(country, costs, measure) for measure in actions]
 
 
 def compute_opex(country: str, actions: Sequence[ActionLike]) -> float:
     """Sum annual maintenance once per measure. Area measures contribute zero."""
-    annual_costs = _OPEX_BY_COUNTRY[_resolve_country(country)]
+    annual_costs = _costs_for_country(country).annual_cost_eur
     return sum(annual_costs.get(measure.action, 0.0) for measure in actions)
 
 
-def _resolve_country(name: str) -> Country:
+def _costs_for_country(name: str) -> CountryCosts:
     country = _COUNTRY_NAMES.get(name.strip().lower())
     if country is None:
         supported = ", ".join(supported_countries())
         raise ValueError(f"Country '{name}' is not supported. Supported: {supported}")
-    return country
+    return _COSTS_BY_COUNTRY[country]
 
 
 def _resolve_action(name: str) -> Action:
@@ -100,12 +82,14 @@ def _resolve_action(name: str) -> Action:
 
 
 def _price_measure(
-    country: str, prices: _CapexByAction, measure: ActionLike
+    requested_country: str, costs: CountryCosts, measure: ActionLike
 ) -> CapexBreakdownRow:
     action = _resolve_action(measure.action)
-    variants = prices.get(action)
+    variants = costs.capex_by_action.get(action)
     if not variants:
-        raise ValueError(f"No CAPEX data for country='{country}', action='{action}'.")
+        raise ValueError(
+            f"No CAPEX data for country='{requested_country}', action='{action}'."
+        )
 
     # Validation guarantees that all variants use the same unit.
     unit = variants[0].unit
@@ -114,7 +98,7 @@ def _price_measure(
     rates = [entry.unit_price for entry in selected if entry.unit_price is not None]
     if not rates:
         raise ValueError(
-            f"No price_m2 data for country='{country}', action='{action}'."
+            f"No price_m2 data for country='{requested_country}', action='{action}'."
         )
 
     unit_price = statistics.mean(rates)

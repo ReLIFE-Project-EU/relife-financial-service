@@ -29,18 +29,19 @@ Run tests with `uv run --frozen pytest`.
 
 ## Updating CAPEX/OPEX reference costs
 
-Edit [capex.json](src/relife_financial/data/capex.json) or [opex.json](src/relife_financial/data/opex.json) directly.
+Each country has a single file in [data/countries](src/relife_financial/data/countries/) that contains both its CAPEX and OPEX data. The filename is the country’s uppercase ISO 3166-1 alpha-2 code, such as [ES.json](src/relife_financial/data/countries/ES.json) for Spain.
 
 > [!IMPORTANT]
-> Use the country, action and unit names in [enums.py](src/relife_financial/data/enums.py).
+> Set `country` once at the top of the file. [enums.py](src/relife_financial/data/enums.py) pairs each full country name with its code and lists the supported actions and units.
+
+- **Investment costs** go in `capex`, with one entry per action and material variant. Include the source and any available technical details, and keep the full precision of the quoted price.
+- **Equipment prices** can be fixed (EUR) or capacity-based (EUR/kW). When the source gives both a price and a power rating, set `unit_price` to `listed_price_eur / power_kw`.
+- **Missing prices** for area measures use `"unit_price": null`. If an action has no record at all, put its name in `absent`, as in [HR.json](src/relife_financial/data/countries/HR.json). If every action has a record, set `absent` to `[]`.
+- **Annual maintenance costs** go in `annual_cost_eur` for all four equipment actions. Each charge applies once per measure, regardless of capacity.
 
 > [!TIP]
-> The API validates both files at startup, so invalid data fails early instead of causing problems later.
+> Run `uv run --frozen pytest tests/test_cost_datasets.py` to check your edits. A missing or invalid country file prevents the API from starting.
 
-- **CAPEX** has one entry per country, action and material variant. Include the source and any available technical details, and keep the full precision of the quoted price. For equipment with a listed price and power, `unit_price` (in EUR/kW) must equal `listed_price_eur / power_kw`. Fixed prices are in EUR.
-- **Missing prices** for area measures must be set explicitly with `"unit_price": null`. Keep the source and specifications if you have them. If there is no record at all for a country and action, list the pair in `absent` instead.
-- **OPEX** has one entry per country. Set `annual_cost_eur` for each of the four equipment actions. Each amount is applied once per measure, regardless of capacity.
-
-The [archived workbooks](archive/capex-opex/) are kept for reference only. The CAPEX/OPEX JSON files were generated from the original values saved in `ReLIFE_CAPEX.xlsx` and `ReLIFE_OPEX.xlsx`, and the API reads only these JSON files.
+The initial prices came from [ReLIFE_CAPEX.xlsx](archive/capex-opex/ReLIFE_CAPEX.xlsx) and [ReLIFE_OPEX.xlsx](archive/capex-opex/ReLIFE_OPEX.xlsx). The API reads costs only from the country files.
 
 Licensed under [EUPL-1.2](LICENSE).

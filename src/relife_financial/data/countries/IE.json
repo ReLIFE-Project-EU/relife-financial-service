@@ -1,0 +1,104 @@
+{
+  "country": "Ireland",
+  "capex": [
+    {
+      "region": "General",
+      "action": "Wall insulation",
+      "material": "EPS",
+      "unit": "EUR/m2",
+      "unit_price": 100,
+      "source": "M. Keane. How Much Does It Cost to Insulate a House in Ireland? 2023",
+      "source_link": "https://buildpro.ie/blog/cost-to-insulate-house-ireland"
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation - additional",
+      "unit": "EUR/m2",
+      "unit_price": null
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Accessible",
+      "material": "GW",
+      "unit": "EUR/m2",
+      "unit_price": 35,
+      "source": "OSBER. How much does it cost to insulate a house in Ireland? 2025",
+      "source_link": "https://osber.ie/how-much-does-it-cost-to-insulate-a-house-in-ireland/"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Makeover",
+      "material": "MW",
+      "unit": "EUR/m2",
+      "unit_price": 80,
+      "source": "OSBER. How much does it cost to insulate a house in Ireland? 2025",
+      "source_link": "https://osber.ie/how-much-does-it-cost-to-insulate-a-house-in-ireland/"
+    },
+    {
+      "region": "General",
+      "action": "Floor insulation",
+      "material": "MW",
+      "unit": "EUR/m2",
+      "unit_price": 50,
+      "source": "OSBER. How much does it cost to insulate a house in Ireland? 2025",
+      "source_link": "https://osber.ie/how-much-does-it-cost-to-insulate-a-house-in-ireland/"
+    },
+    {
+      "region": "General",
+      "action": "Windows",
+      "uw_w_per_m2k": 1.3,
+      "unit": "EUR/m2",
+      "unit_price": 490,
+      "source": "window24.ie. Window Replacement Cost. 2025",
+      "source_link": "https://www.window24.ie/window-prices/window-replacement-cost/#:~:text=Table_title:%20How%20much%20do%20replacement%20windows%20cost?,per%20window:%20Average%20cost%20per%20window%20%7C"
+    },
+    {
+      "region": "General",
+      "action": "Air-water Heat Pump",
+      "power_kw": 7,
+      "unit": "EUR/kW",
+      "unit_price": 1753.7814285714285,
+      "listed_price_eur": 12276.47,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en",
+      "source_hyperlink": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants"
+    },
+    {
+      "region": "General",
+      "action": "Condensing boiler",
+      "power_kw": 14,
+      "unit": "EUR/kW",
+      "unit_price": 296.4971428571429,
+      "listed_price_eur": 4150.96,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ; Dublin gasboiler, Gas Boiler Replacement. 2024",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en; https://dublin-gasboilers.ie/gas-boiler-replacement-dublin/",
+      "source_hyperlink": "https://dublin-gasboilers.ie/gas-boiler-replacement-dublin/"
+    },
+    {
+      "region": "General",
+      "action": "PV",
+      "unit": "EUR/kW",
+      "unit_price": 1350,
+      "source": "SolarPowerEurope, EU Solar Jobs Report, 2025",
+      "source_link": "infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07",
+      "source_hyperlink": "https://www.infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07"
+    },
+    {
+      "region": "General",
+      "action": "Solar thermal panels",
+      "power_kw": 4.2,
+      "unit": "EUR/kW",
+      "unit_price": 693.4595238095238,
+      "listed_price_eur": 2912.53,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 333.8944181389641,
+    "Condensing boiler": 196.52071713147404,
+    "PV": 96.70275327502975,
+    "Solar thermal panels": 46.826495658565506
+  }
+}

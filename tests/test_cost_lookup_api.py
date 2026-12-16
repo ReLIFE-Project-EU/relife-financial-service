@@ -7,12 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from relife_financial.app import app
-from relife_financial.data.datasets import (
-    CAPEX_FILE,
-    OPEX_FILE,
-    CapexDataset,
-    OpexDataset,
-)
+from relife_financial.data.dataset_io import load_costs
 from relife_financial.data.enums import AREA_ACTIONS, Action, Country, PriceUnit
 from relife_financial.models.risk_assessment import EquitySchemeInput, OutputLevel
 
@@ -28,6 +23,11 @@ PV = {"action": Action.PV, "capacity_kw": 4}
 BOILER = {"action": Action.CONDENSING_BOILER, "capacity_kw": 14}
 WALL = {"action": Action.WALL_INSULATION, "area_m2": 10}
 MEASURES = [PV, BOILER, WALL]
+
+
+@pytest.fixture(scope="module")
+def reference_costs():
+    return load_costs()
 
 
 @pytest.fixture(scope="module")
@@ -48,15 +48,15 @@ def test_breakdown_preserves_request_order_and_accounts_for_total_capex(assessme
     assert sum(row["cost"] for row in breakdown) == pytest.approx(metadata["capex"])
 
 
-def test_breakdown_uses_reference_prices_for_the_requested_country(assessment):
-    quotes = CapexDataset.load(CAPEX_FILE).entries
+def test_breakdown_uses_reference_prices_for_the_requested_country(
+    assessment, reference_costs
+):
+    quotes = reference_costs[COUNTRY].capex
     for row in assessment["metadata"]["capex_breakdown"]:
         rates = [
             quote.unit_price
             for quote in quotes
-            if quote.country == COUNTRY
-            and quote.action == row["action"]
-            and quote.unit_price is not None
+            if quote.action == row["action"] and quote.unit_price is not None
         ]
         assert row["unit_price"] == pytest.approx(mean(rates))
 
@@ -73,9 +73,10 @@ def test_only_area_and_capacity_prices_scale_with_quantity(assessment):
     assert boiler["cost"] == boiler["unit_price"]
 
 
-def test_annual_maintenance_includes_each_equipment_charge_once(assessment):
-    opex = OpexDataset.load(OPEX_FILE)
-    costs = next(row.annual_cost_eur for row in opex.entries if row.country == COUNTRY)
+def test_annual_maintenance_includes_each_equipment_charge_once(
+    assessment, reference_costs
+):
+    costs = reference_costs[COUNTRY].annual_cost_eur
     expected = costs[Action.PV] + costs[Action.CONDENSING_BOILER]
 
     assert assessment["metadata"]["annual_maintenance_cost"] == pytest.approx(expected)
@@ -102,7 +103,7 @@ def test_using_the_reported_costs_explicitly_reproduces_the_assessment(assessmen
     assert explicit["results"] == assessment["results"]
 
 
-def _missing_price_reason(country, action):
+def _missing_price_reason(country: Country, action: Action) -> str:
     quantity = "area_m2" if action in AREA_ACTIONS else "capacity_kw"
     response = client.post(
         "/risk-assessment",
@@ -121,11 +122,21 @@ def _missing_price_reason(country, action):
     return detail.replace(country, "").replace(action, "")
 
 
-def test_clients_can_distinguish_an_unpriced_measure_from_an_absent_one():
-    capex = CapexDataset.load(CAPEX_FILE)
-    unpriced = next(entry for entry in capex.entries if entry.unit_price is None)
-    absent = capex.absent[0]
+def test_clients_can_distinguish_an_unpriced_measure_from_an_absent_one(
+    reference_costs,
+):
+    unpriced_country, unpriced_action = next(
+        (country, entry.action)
+        for country, costs in reference_costs.items()
+        for entry in costs.capex
+        if entry.unit_price is None
+    )
+    absent_country, absent_action = next(
+        (country, action)
+        for country, costs in reference_costs.items()
+        for action in costs.absent
+    )
 
-    blank_reason = _missing_price_reason(unpriced.country, unpriced.action)
-    absent_reason = _missing_price_reason(absent.country, absent.action)
-    assert blank_reason != absent_reason
+    unpriced_reason = _missing_price_reason(unpriced_country, unpriced_action)
+    absent_reason = _missing_price_reason(absent_country, absent_action)
+    assert unpriced_reason != absent_reason

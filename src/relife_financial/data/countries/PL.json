@@ -1,0 +1,105 @@
+{
+  "country": "Poland",
+  "capex": [
+    {
+      "region": "General",
+      "action": "Wall insulation",
+      "material": "MW",
+      "thickness_cm": 30,
+      "lambda_mk_per_w": 0.03,
+      "unit": "EUR/m2",
+      "unit_price": 56.76,
+      "source": "Radosław Murat. Jak ocieplić ściany zewnętrzne - koszt docieplenia domu murowanego. 2024 ",
+      "source_link": "https://muratordom.pl/budowa/sciany-murowane/jak-ocieplic-sciany-zewnetrzne-koszty-docieplenia-domu-murowanego-aa-mZ3N-gY1L-bn3a.html#source=nces&medium=coll "
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation - additional",
+      "unit": "EUR/m2",
+      "unit_price": null
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Accessible",
+      "material": "MW",
+      "thickness_cm": 25,
+      "lambda_mk_per_w": 0.03,
+      "unit": "EUR/m2",
+      "unit_price": 51.6,
+      "source": "Rafał Zawadzki. Ocieplenie poddasza styropianem czy wełną - kluczowe różnice. 2024",
+      "source_link": "https://flookstudio.pl/ocieplenie-poddasza-styropianem-czy-welna-kluczowe-roznice"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Makeover",
+      "unit": "EUR/m2",
+      "unit_price": null
+    },
+    {
+      "region": "General",
+      "action": "Floor insulation",
+      "material": "EPS",
+      "unit": "EUR/m2",
+      "unit_price": 30.48,
+      "source": "Aneta Wojtczak. Ile kosztuje ocieplenie domu w 2025 roku? 2025",
+      "source_link": "https://renowa24.pl/Ile-kosztuje-ocieplenie-domu-w-2024-roku-blog-pol-1636717079.html?srsltid=AfmBOor9-HoUzyxmsX79Hj5uPuuKqMXFj81It7xYNNbwK7tSprHIwsmc#link5"
+    },
+    {
+      "region": "General",
+      "action": "Windows",
+      "material": "PVC",
+      "uw_w_per_m2k": 0.9,
+      "unit": "EUR/m2",
+      "unit_price": 156,
+      "source": "Polski Program Finansowania Efektywności Energetycznej w Budynkach Mieszkalnych (PolREFF). Wymiana okien i drzwi. 2025",
+      "source_link": "https://polreff.org/poradnik/wymiana-okien-i-drzwi/"
+    },
+    {
+      "region": "General",
+      "action": "Air-water Heat Pump",
+      "power_kw": 32,
+      "unit": "EUR/kW",
+      "unit_price": 453.75,
+      "listed_price_eur": 14520,
+      "source": "Czepło Filip. Optimization of construction costs and demand for renewable energy in the life cycle of an example building. 2023 ",
+      "source_link": "http://dx.doi.org/10.5604/01.3001.0053.8499"
+    },
+    {
+      "region": "General",
+      "action": "Condensing boiler",
+      "power_kw": 22,
+      "unit": "EUR/kW",
+      "unit_price": 272.72727272727275,
+      "listed_price_eur": 6000,
+      "source": "Polski Program Finansowania Efektywności Energetycznej w Budynkach Mieszkalnych (PolREFF). Wymiana okien i drzwi. 2025",
+      "source_link": "https://polreff.org/poradnik/wymiana-okien-i-drzwi/"
+    },
+    {
+      "region": "General",
+      "action": "PV",
+      "power_kw": 1,
+      "unit": "EUR/kW",
+      "unit_price": 969,
+      "listed_price_eur": 969,
+      "source": " Rzeczpospolita, Instytut Energetyki Odnawialnej. Average unit price of photovoltaic installation depending on power in Poland in 2020. 2020",
+      "source_link": "https://www.statista.com/statistics/1124327/poland-average-unit-price-of-pv-installation-depending-on-power/"
+    },
+    {
+      "region": "General",
+      "action": "Solar thermal panels",
+      "power_kw": 4.2,
+      "unit": "EUR/kW",
+      "unit_price": 506.84285714285704,
+      "listed_price_eur": 2128.74,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 262.6667903915727,
+    "Condensing boiler": 154.5981773403193,
+    "PV": 79.40691669124412,
+    "Solar thermal panels": 34.22503955634372
+  }
+}

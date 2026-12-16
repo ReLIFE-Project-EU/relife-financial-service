@@ -1,51 +1,50 @@
 """Each invalid example changes one rule in an otherwise valid dataset."""
 
 import json
-from itertools import product
+import shutil
 
 import pytest
 from pydantic import ValidationError
 
-from relife_financial.data.datasets import (
-    CAPEX_FILE,
-    OPEX_FILE,
-    CapexDataset,
-    CapexEntry,
-    OpexDataset,
-)
+from relife_financial.data.dataset_io import COUNTRIES_DIR, load_costs
+from relife_financial.data.datasets import CapexEntry, CountryCosts
 from relife_financial.data.enums import CAPACITY_ACTIONS, Action, Country, PriceUnit
+
+CROATIA_FILE = f"{Country.CROATIA.iso_code}.json"
+ITALY_FILE = f"{Country.ITALY.iso_code}.json"
 
 
 def test_bundled_files_account_for_every_country_and_measure():
-    capex = CapexDataset.load(CAPEX_FILE)
-    opex = OpexDataset.load(OPEX_FILE)
+    countries = load_costs()
 
-    recorded = {entry.key for entry in capex.entries}
-    absent = {entry.key for entry in capex.absent}
-    assert recorded.isdisjoint(absent)
-    assert recorded | absent == set(product(Country, Action))
-
-    assert {row.country for row in opex.entries} == set(Country)
-    for row in opex.entries:
-        assert row.annual_cost_eur.keys() == CAPACITY_ACTIONS, row.country
+    assert countries.keys() == set(Country)
+    for country, costs in countries.items():
+        assert costs.country == country
+        recorded = {entry.action for entry in costs.capex}
+        assert recorded.isdisjoint(costs.absent), country
+        assert recorded | set(costs.absent) == set(Action), country
+        assert costs.annual_cost_eur.keys() == CAPACITY_ACTIONS, country
 
 
 @pytest.fixture
-def capex():
-    return json.loads(CAPEX_FILE.read_bytes())
+def country_data():
+    """Croatia has material variants, direct rates and equipment with power ratings."""
+    return json.loads((COUNTRIES_DIR / CROATIA_FILE).read_bytes())
+
+
+@pytest.mark.parametrize("name", ["Czechia", Country.CROATIA.iso_code])
+def test_reference_data_requires_a_canonical_country_name(country_data, name):
+    country_data["country"] = name
+    with pytest.raises(ValidationError):
+        CountryCosts.model_validate(country_data)
 
 
 @pytest.fixture
-def opex():
-    return json.loads(OPEX_FILE.read_bytes())
-
-
-@pytest.fixture
-def direct_quote(capex):
+def direct_quote(country_data):
     # An independent rate avoids failing the listed-price check for unrelated reasons.
     return next(
         row
-        for row in capex["entries"]
+        for row in country_data["capex"]
         if row["unit"] == PriceUnit.PER_KW and row.get("listed_price_eur") is None
     )
 
@@ -53,7 +52,6 @@ def direct_quote(capex):
 @pytest.mark.parametrize(
     "change",
     [
-        pytest.param({"country": "Czechia"}, id="request-alias-in-reference-data"),
         pytest.param({"action": "Heat pump"}, id="unknown-action"),
         pytest.param({"unit": "kWh"}, id="unknown-unit"),
         pytest.param({"unit": PriceUnit.PER_M2}, id="area-unit-on-equipment"),
@@ -70,8 +68,8 @@ def test_invalid_equipment_quote_is_rejected(direct_quote, change):
 
 
 @pytest.fixture
-def listed_quote(capex):
-    return next(row for row in capex["entries"] if row.get("listed_price_eur"))
+def listed_quote(country_data):
+    return next(row for row in country_data["capex"] if row.get("listed_price_eur"))
 
 
 def test_listed_price_must_agree_with_the_rate_and_reference_power(listed_quote):
@@ -93,10 +91,18 @@ def test_zero_reference_power_is_rejected_before_price_conversion(listed_quote):
         CapexEntry.model_validate(listed_quote)
 
 
-def test_an_explicit_price_gap_preserves_the_source_and_specifications(capex):
+def _material_quote(country_data):
+    """Return a row from the document so edits are included in file-level tests."""
+    for quote in country_data["capex"]:
+        if quote["unit"] == PriceUnit.PER_M2 and quote.get("material"):
+            return quote
+    raise AssertionError("The sample needs an area quote with a named material.")
+
+
+def test_an_explicit_price_gap_preserves_the_source_and_specifications(country_data):
     quote = next(
         entry
-        for entry in capex["entries"]
+        for entry in country_data["capex"]
         if entry["unit"] == PriceUnit.PER_M2
         and entry.get("material")
         and entry.get("thickness_cm")
@@ -113,54 +119,63 @@ def test_an_explicit_price_gap_preserves_the_source_and_specifications(capex):
     assert record.source_link == quote["source_link"]
 
 
-def test_accidentally_deleting_the_price_field_is_not_a_valid_gap(capex):
-    quote = next(
-        entry for entry in capex["entries"] if entry["unit"] == PriceUnit.PER_M2
-    )
+def test_accidentally_deleting_the_price_field_is_not_a_valid_gap(country_data):
+    quote = _material_quote(country_data)
     del quote["unit_price"]
 
     with pytest.raises(ValidationError):
         CapexEntry.model_validate(quote)
 
 
-def test_duplicate_materials_that_differ_only_in_case_are_rejected(capex):
-    quote = next(row for row in capex["entries"] if row.get("material"))
-    capex["entries"].append({**quote, "material": quote["material"].swapcase()})
+def test_duplicate_materials_that_differ_only_in_case_are_rejected(country_data):
+    quote = _material_quote(country_data)
+    duplicate = {**quote, "material": quote["material"].swapcase()}
+    country_data["capex"].append(duplicate)
 
     with pytest.raises(ValidationError):
-        CapexDataset.model_validate(capex)
+        CountryCosts.model_validate(country_data)
 
 
-def test_material_variants_cannot_mix_fixed_and_per_kw_prices(capex, direct_quote):
+def test_material_variants_cannot_mix_fixed_and_per_kw_prices(
+    country_data, direct_quote
+):
     alternative = {**direct_quote, "material": "alternative", "unit": PriceUnit.FIXED}
     CapexEntry.model_validate(alternative)
-    capex["entries"].append(alternative)
+    country_data["capex"].append(alternative)
 
     with pytest.raises(ValidationError):
-        CapexDataset.model_validate(capex)
+        CountryCosts.model_validate(country_data)
 
 
-def test_removing_an_action_requires_marking_it_absent(capex):
-    country, action = Country.ITALY, Action.PV
-    capex["entries"] = [
-        row
-        for row in capex["entries"]
-        if (row["country"], row["action"]) != (country, action)
+@pytest.fixture
+def country_without_pv(country_data):
+    country_data["capex"] = [
+        row for row in country_data["capex"] if row["action"] != Action.PV
     ]
+    return country_data
+
+
+def test_removing_an_action_requires_marking_it_absent(country_without_pv):
+    with pytest.raises(ValidationError):
+        CountryCosts.model_validate(country_without_pv)
+
+    country_without_pv["absent"].append(Action.PV)
+    CountryCosts.model_validate(country_without_pv)
+
+
+def test_a_recorded_action_cannot_also_be_absent(country_data):
+    recorded_action = country_data["capex"][0]["action"]
+    country_data["absent"].append(recorded_action)
 
     with pytest.raises(ValidationError):
-        CapexDataset.model_validate(capex)
-
-    capex["absent"].append({"country": country, "action": action})
-    CapexDataset.model_validate(capex)
+        CountryCosts.model_validate(country_data)
 
 
-def test_a_recorded_action_cannot_also_be_absent(capex):
-    quote = capex["entries"][0]
-    capex["absent"].append({"country": quote["country"], "action": quote["action"]})
+def test_an_action_cannot_be_marked_absent_twice(country_without_pv):
+    country_without_pv["absent"].extend([Action.PV, Action.PV])
 
     with pytest.raises(ValidationError):
-        CapexDataset.model_validate(capex)
+        CountryCosts.model_validate(country_without_pv)
 
 
 @pytest.mark.parametrize(
@@ -171,70 +186,118 @@ def test_a_recorded_action_cannot_also_be_absent(capex):
         pytest.param(False, id="boolean"),
     ],
 )
-def test_invalid_maintenance_amount_is_rejected(opex, amount):
-    opex["entries"][0]["annual_cost_eur"][Action.PV] = amount
+def test_invalid_maintenance_amount_is_rejected(country_data, amount):
+    country_data["annual_cost_eur"][Action.PV] = amount
     with pytest.raises(ValidationError):
-        OpexDataset.model_validate(opex)
+        CountryCosts.model_validate(country_data)
 
 
-def test_area_measures_cannot_have_maintenance_charges(opex):
-    costs = opex["entries"][0]["annual_cost_eur"]
+def test_area_measures_cannot_have_maintenance_charges(country_data):
+    costs = country_data["annual_cost_eur"]
     costs[Action.WINDOWS] = costs[Action.PV]
     with pytest.raises(ValidationError):
-        OpexDataset.model_validate(opex)
+        CountryCosts.model_validate(country_data)
 
 
-def test_missing_maintenance_charge_cannot_silently_default_to_zero(opex):
-    del opex["entries"][0]["annual_cost_eur"][Action.PV]
+def test_missing_maintenance_charge_cannot_silently_default_to_zero(country_data):
+    del country_data["annual_cost_eur"][Action.PV]
     with pytest.raises(ValidationError):
-        OpexDataset.model_validate(opex)
+        CountryCosts.model_validate(country_data)
 
 
-def test_missing_country_is_rejected(opex):
-    opex["entries"].pop()
-    with pytest.raises(ValidationError):
-        OpexDataset.model_validate(opex)
+@pytest.fixture
+def country_dir(tmp_path):
+    """Keep the other countries valid when exercising file-level checks."""
+    return shutil.copytree(COUNTRIES_DIR, tmp_path / "countries")
 
 
-def test_duplicate_country_cannot_overwrite_maintenance_costs(opex):
-    opex["entries"].append(opex["entries"][0])
-    with pytest.raises(ValidationError):
-        OpexDataset.model_validate(opex)
-
-
-def test_capex_error_identifies_file_measure_and_invalid_field(tmp_path, capex):
-    quote = capex["entries"][0]
-    field = "unit_price"
-    quote[field] = -1
-    path = tmp_path / CAPEX_FILE.name
-    path.write_text(json.dumps(capex))
+def test_missing_country_file_is_reported(country_dir):
+    (country_dir / CROATIA_FILE).unlink()
 
     with pytest.raises(ValueError) as error:
-        CapexDataset.load(path)
-    for identifier in (path.name, quote["country"], quote["action"], field):
-        assert identifier in str(error.value)
+        load_costs(country_dir)
+    assert CROATIA_FILE in str(error.value)
 
 
-def test_opex_error_identifies_file_country_and_missing_action(tmp_path, opex):
-    row = opex["entries"][0]
+def test_country_codes_in_filenames_must_be_uppercase(country_dir):
+    (country_dir / CROATIA_FILE).rename(country_dir / CROATIA_FILE.lower())
+
+    with pytest.raises(ValueError) as error:
+        load_costs(country_dir)
+    assert CROATIA_FILE in str(error.value)
+
+
+def test_unexpected_country_file_cannot_be_silently_ignored(country_dir):
+    extra = country_dir / "backup.json"
+    shutil.copyfile(country_dir / CROATIA_FILE, extra)
+
+    with pytest.raises(ValueError) as error:
+        load_costs(country_dir)
+    assert extra.name in str(error.value)
+
+
+def test_replacing_one_country_with_a_duplicate_is_rejected(country_dir):
+    shutil.copyfile(country_dir / ITALY_FILE, country_dir / CROATIA_FILE)
+
+    with pytest.raises(ValueError) as error:
+        load_costs(country_dir)
+    assert CROATIA_FILE in str(error.value)
+    assert Country.ITALY in str(error.value)
+
+
+def test_swapped_files_are_rejected_even_when_all_countries_are_present(country_dir):
+    croatia = country_dir / CROATIA_FILE
+    italy = country_dir / ITALY_FILE
+    croatian_costs = croatia.read_bytes()
+    croatia.write_bytes(italy.read_bytes())
+    italy.write_bytes(croatian_costs)
+
+    with pytest.raises(ValueError):
+        load_costs(country_dir)
+
+
+def test_capex_error_identifies_the_invalid_material_price(country_dir, country_data):
+    quote = _material_quote(country_data)
+    price_field = "unit_price"
+    quote[price_field] = -1
+    path = country_dir / CROATIA_FILE
+    path.write_text(json.dumps(country_data))
+
+    with pytest.raises(ValueError) as error:
+        load_costs(country_dir)
+    message = str(error.value)
+    assert path.name in message
+    assert country_data["country"] in message
+    assert quote["action"] in message
+    assert quote["material"] in message
+    assert price_field in message
+
+
+def test_opex_error_identifies_file_country_and_missing_action(
+    country_dir, country_data
+):
     missing = Action.CONDENSING_BOILER
-    del row["annual_cost_eur"][missing]
-    path = tmp_path / OPEX_FILE.name
-    path.write_text(json.dumps(opex))
+    del country_data["annual_cost_eur"][missing]
+    path = country_dir / CROATIA_FILE
+    path.write_text(json.dumps(country_data))
 
     with pytest.raises(ValueError) as error:
-        OpexDataset.load(path)
-    for identifier in (path.name, row["country"], missing):
-        assert identifier in str(error.value)
+        load_costs(country_dir)
+    message = str(error.value)
+    assert path.name in message
+    assert country_data["country"] in message
+    assert missing in message
 
 
-def test_a_repeated_json_key_cannot_silently_overwrite_a_cost(tmp_path, opex):
+def test_a_repeated_json_key_cannot_silently_overwrite_a_cost(
+    country_dir, country_data
+):
     # A dict would discard the duplicate before it reached the JSON loader.
+    path = country_dir / CROATIA_FILE
     key = json.dumps(Action.PV)
-    raw = json.dumps(opex).replace(f"{key}:", f"{key}: 0, {key}:", 1)
-    path = tmp_path / OPEX_FILE.name
+    raw = json.dumps(country_data).replace(f"{key}:", f"{key}: 0, {key}:", 1)
     path.write_text(raw)
 
     with pytest.raises(ValueError) as error:
-        OpexDataset.load(path)
+        load_costs(country_dir)
     assert Action.PV in str(error.value)

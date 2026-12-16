@@ -1,0 +1,134 @@
+{
+  "country": "Italy",
+  "capex": [
+    {
+      "region": "Lombardia",
+      "action": "Wall insulation",
+      "material": "MW",
+      "thickness_cm": 5,
+      "lambda_mk_per_w": 0.036,
+      "unit": "EUR/m2",
+      "unit_price": 93.49,
+      "source": "Regione Lombardia. \"Prezzario regionale dei lavori pubblici\". 2024 ",
+      "source_link": "https://www.regione.lombardia.it/wps/wcm/connect/fbd4093d-f598-44f6-954b-dd5fd58b1cff/A%29+Parte1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-fbd4093d-f598-44f6-954b-dd5fd58b1cff-oUt-93w"
+    },
+    {
+      "region": "Lombardia",
+      "action": "Wall insulation - additional",
+      "thickness_cm": 2,
+      "lambda_mk_per_w": 0.036,
+      "unit": "EUR/m2",
+      "unit_price": 4.81,
+      "source": "Regione Lombardia. \"Prezzario regionale dei lavori pubblici\". 2024 ",
+      "source_link": "https://www.regione.lombardia.it/wps/wcm/connect/fbd4093d-f598-44f6-954b-dd5fd58b1cff/A%29+Parte1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-fbd4093d-f598-44f6-954b-dd5fd58b1cff-oUt-93w"
+    },
+    {
+      "region": "Lombardia",
+      "action": "Roof insulation - Accessible",
+      "material": "PUR",
+      "thickness_cm": 6,
+      "lambda_mk_per_w": 0.026,
+      "unit": "EUR/m2",
+      "unit_price": 31.98,
+      "source": "Regione Lombardia. \"Prezzario regionale dei lavori pubblici\". 2024 ",
+      "source_link": "https://www.regione.lombardia.it/wps/wcm/connect/fbd4093d-f598-44f6-954b-dd5fd58b1cff/A%29+Parte1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-fbd4093d-f598-44f6-954b-dd5fd58b1cff-oUt-93w"
+    },
+    {
+      "region": "Lombardia",
+      "action": "Roof insulation - Makeover",
+      "material": "PUR",
+      "thickness_cm": 6,
+      "lambda_mk_per_w": 0.026,
+      "unit": "EUR/m2",
+      "unit_price": 159.8,
+      "source": "Regione Lombardia. \"Prezzario regionale dei lavori pubblici\". 2025",
+      "source_link": "https://www.regione.lombardia.it/wps/wcm/connect/fbd4093d-f598-44f6-954b-dd5fd58b1cff/A%29+Parte1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-fbd4093d-f598-44f6-954b-dd5fd58b1cff-oUt-93w"
+    },
+    {
+      "region": "Lombardia",
+      "action": "Floor insulation",
+      "material": "EPS",
+      "thickness_cm": 3,
+      "lambda_mk_per_w": 0.036,
+      "unit": "EUR/m2",
+      "unit_price": 109.83,
+      "source": "Regione Lombardia. \"Prezzario regionale dei lavori pubblici\". 2024",
+      "source_link": "https://www.regione.lombardia.it/wps/wcm/connect/fbd4093d-f598-44f6-954b-dd5fd58b1cff/A%29+Parte1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-fbd4093d-f598-44f6-954b-dd5fd58b1cff-oUt-93w"
+    },
+    {
+      "region": "Lombardia",
+      "action": "Windows",
+      "material": "PVC",
+      "uw_w_per_m2k": 1,
+      "unit": "EUR/m2",
+      "unit_price": 654.36,
+      "source": "Regione Lombardia. \"Prezzario regionale dei lavori pubblici\". 2024",
+      "source_link": "https://www.regione.lombardia.it/wps/wcm/connect/fbd4093d-f598-44f6-954b-dd5fd58b1cff/A%29+Parte1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-fbd4093d-f598-44f6-954b-dd5fd58b1cff-oUt-93w"
+    },
+    {
+      "region": "Lombardia",
+      "action": "Windows",
+      "material": "Wood",
+      "uw_w_per_m2k": 1,
+      "unit": "EUR/m2",
+      "unit_price": 735.96,
+      "source": "Regione Lombardia. \"Prezzario regionale dei lavori pubblici\". 2025",
+      "source_link": "https://www.regione.lombardia.it/wps/wcm/connect/fbd4093d-f598-44f6-954b-dd5fd58b1cff/A%29+Parte1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-fbd4093d-f598-44f6-954b-dd5fd58b1cff-oUt-93w"
+    },
+    {
+      "region": "Lombardia",
+      "action": "Windows",
+      "material": "Al",
+      "uw_w_per_m2k": 1,
+      "unit": "EUR/m2",
+      "unit_price": 328.58,
+      "source": "Regione Lombardia. \"Prezzario regionale dei lavori pubblici\". 2026",
+      "source_link": "https://www.regione.lombardia.it/wps/wcm/connect/fbd4093d-f598-44f6-954b-dd5fd58b1cff/A%29+Parte1.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-fbd4093d-f598-44f6-954b-dd5fd58b1cff-oUt-93w"
+    },
+    {
+      "region": "Lombardia",
+      "action": "Air-water Heat Pump",
+      "power_kw": 5.08,
+      "unit": "EUR/kW",
+      "unit_price": 1032.976377952756,
+      "listed_price_eur": 5247.52,
+      "source": "Ryland et al. Heating economics evaluated against emissions: An analysis of low-carbon heating systems with spatiotemporal and dwelling variations. 2022",
+      "source_link": "https://www.sciencedirect.com/science/article/pii/S037877882200732"
+    },
+    {
+      "region": "Lombardia",
+      "action": "Condensing boiler",
+      "power_kw": 18,
+      "unit": "EUR/kW",
+      "unit_price": 320.85999999999996,
+      "listed_price_eur": 5775.48,
+      "source": "own estimation based on: \nFleiter, T., Steinbach, J., Ragwitz, M. \nMapping and analyses of the current and future (2020 - 2030)\nheating/cooling fuel deployment (fossil/renewables). 2016",
+      "source_link": "https://ec.europa.eu/energy/sites/ener/files/documents/mapping-hc-final_report-wp2.pdf"
+    },
+    {
+      "region": "Lombardia",
+      "action": "PV",
+      "unit": "EUR/kW",
+      "unit_price": 1375,
+      "source": "National Survey Report of PV Power Applications in Italy 2022 Tilli F., Maugeri G., Roca F., Scipioni A. National Survey Report of PV Power Applications in Italy. 2022",
+      "source_link": "https://www.gse.it/documenti_site/Documenti%20GSE/Studi%20e%20scenari/National%20Survey%20Report%20PV%20Italy%202022.pdf"
+    },
+    {
+      "region": "Lombardia",
+      "action": "Solar thermal panels",
+      "power_kw": 57.8,
+      "unit": "EUR/kW",
+      "unit_price": 986.0000000000001,
+      "listed_price_eur": 56990.8,
+      "source": "Estimation based on: \nFleiter, T., Steinbach, J., Ragwitz, M. \nMapping and analyses of the current and future (2020 - 2030)\nheating/cooling fuel deployment (fossil/renewables). 2016",
+      "source_link": "https://ec.europa.eu/energy/sites/ener/files/documents/mapping-hc-final_report-wp2.pdf"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 298.6252272992374,
+    "Condensing boiler": 175.76228202873384,
+    "PV": 87.93645202635247,
+    "Solar thermal panels": 40.745099818345125
+  }
+}

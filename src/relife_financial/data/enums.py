@@ -1,37 +1,49 @@
 """Canonical values shared by the cost datasets and renovation lookups."""
 
 from enum import StrEnum, unique
+from typing import Self
 
 
 @unique
 class Country(StrEnum):
-    AUSTRIA = "Austria"
-    BELGIUM = "Belgium"
-    BULGARIA = "Bulgaria"
-    CROATIA = "Croatia"
-    CYPRUS = "Cyprus"
-    CZECH_REPUBLIC = "Czech Republic"
-    DENMARK = "Denmark"
-    ESTONIA = "Estonia"
-    FINLAND = "Finland"
-    FRANCE = "France"
-    GERMANY = "Germany"
-    GREECE = "Greece"
-    HUNGARY = "Hungary"
-    IRELAND = "Ireland"
-    ITALY = "Italy"
-    LATVIA = "Latvia"
-    LITHUANIA = "Lithuania"
-    LUXEMBOURG = "Luxembourg"
-    MALTA = "Malta"
-    NETHERLANDS = "Netherlands"
-    POLAND = "Poland"
-    PORTUGAL = "Portugal"
-    ROMANIA = "Romania"
-    SLOVAKIA = "Slovakia"
-    SLOVENIA = "Slovenia"
-    SPAIN = "Spain"
-    SWEDEN = "Sweden"
+    """Pair each canonical country name with its ISO 3166-1 alpha-2 code."""
+
+    iso_code: str
+
+    def __new__(cls, full_name: str, iso_code: str) -> Self:
+        # Both the API and the JSON country field use the full name as the value.
+        country = str.__new__(cls, full_name)
+        country._value_ = full_name
+        country.iso_code = iso_code
+        return country
+
+    AUSTRIA = "Austria", "AT"
+    BELGIUM = "Belgium", "BE"
+    BULGARIA = "Bulgaria", "BG"
+    CROATIA = "Croatia", "HR"
+    CYPRUS = "Cyprus", "CY"
+    CZECH_REPUBLIC = "Czech Republic", "CZ"
+    DENMARK = "Denmark", "DK"
+    ESTONIA = "Estonia", "EE"
+    FINLAND = "Finland", "FI"
+    FRANCE = "France", "FR"
+    GERMANY = "Germany", "DE"
+    GREECE = "Greece", "GR"
+    HUNGARY = "Hungary", "HU"
+    IRELAND = "Ireland", "IE"
+    ITALY = "Italy", "IT"
+    LATVIA = "Latvia", "LV"
+    LITHUANIA = "Lithuania", "LT"
+    LUXEMBOURG = "Luxembourg", "LU"
+    MALTA = "Malta", "MT"
+    NETHERLANDS = "Netherlands", "NL"
+    POLAND = "Poland", "PL"
+    PORTUGAL = "Portugal", "PT"
+    ROMANIA = "Romania", "RO"
+    SLOVAKIA = "Slovakia", "SK"
+    SLOVENIA = "Slovenia", "SI"
+    SPAIN = "Spain", "ES"
+    SWEDEN = "Sweden", "SE"
 
 
 @unique

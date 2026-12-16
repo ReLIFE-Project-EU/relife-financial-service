@@ -1,37 +1,59 @@
-"""Read cost datasets and report validation errors in terms of the JSON file."""
+"""Load the country files and report errors against the original JSON records."""
 
 import json
 from pathlib import Path
 from reprlib import repr as short_repr
-from typing import Any, Self
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import ValidationError
+
+from .datasets import CountryCosts
+from .enums import Country
+
+COUNTRIES_DIR = Path(__file__).with_name("countries")
 
 
-class DatasetModel(BaseModel):
-    """Reject misspelled fields and non-finite numbers at every level."""
+def load_costs(directory: Path = COUNTRIES_DIR) -> dict[Country, CountryCosts]:
+    """Load exactly one validated file per supported country at startup."""
+    # Check the exact spelling even on case-insensitive filesystems.
+    remaining_files = {
+        path.name: path
+        for path in directory.iterdir()
+        if path.suffix.lower() == ".json"
+    }
 
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    costs_by_country = {}
+    for country in Country:
+        filename = f"{country.iso_code}.json"
+        path = remaining_files.pop(filename, None)
+        if path is None:
+            raise ValueError(f"{directory}: missing {filename} for {country}.")
+        costs_by_country[country] = _load_country(path, country)
+
+    if remaining_files:
+        unexpected = ", ".join(sorted(remaining_files))
+        raise ValueError(f"{directory}: unexpected country files: {unexpected}")
+    return costs_by_country
 
 
-class JsonDataset(DatasetModel):
-    """A complete dataset that can be validated from a file."""
+def _load_country(path: Path, expected_country: Country) -> CountryCosts:
+    """Check that the country declared in the file matches its ISO filename."""
+    file_label = f"{path.name} ({expected_country})"
+    try:
+        document = json.loads(path.read_bytes(), object_pairs_hook=_unique_fields)
+    except ValueError as exc:
+        raise ValueError(f"{file_label}: {exc}") from exc
 
-    @classmethod
-    def load(cls, path: Path) -> Self:
-        try:
-            document = json.loads(path.read_bytes(), object_pairs_hook=_unique_fields)
-        except ValueError as exc:
-            raise ValueError(f"{path.name}: {exc}") from exc
+    try:
+        costs = CountryCosts.model_validate(document)
+    except ValidationError as exc:
+        raise ValueError(_validation_message(file_label, document, exc)) from None
 
-        try:
-            return cls.model_validate(document)
-        except ValidationError as exc:
-            messages = []
-            for error in exc.errors():
-                location = _error_location(path.name, document, error["loc"])
-                messages.append(f"{location}: {error['msg']}")
-            raise ValueError("\n".join(messages)) from None
+    if costs.country != expected_country:
+        raise ValueError(
+            f"{path.name}: expected {expected_country}, found {costs.country}."
+        )
+    return costs
 
 
 def _unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -47,25 +69,28 @@ def _unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return fields
 
 
-def _error_location(
-    filename: str, document: Any, location: tuple[str | int, ...]
-) -> str:
-    """Add the record name to paths such as capex.json entries.0.unit_price."""
-    if not location:
-        return filename
+def _validation_message(file_label: str, document: Any, error: ValidationError) -> str:
+    """Show the JSON path and, for CAPEX rows, the action and material."""
+    messages = []
+    for issue in error.errors():
+        location = issue["loc"]
+        field_path = ".".join(str(part) for part in location)
+        label = f"{file_label} {field_path}" if field_path else file_label
 
-    field_path = ".".join(str(part) for part in location)
-    label = f"{filename} {field_path}"
+        # A path such as capex.2.unit_price points back to the original quote.
+        match location:
+            case ("capex", int(index), *_):
+                label += _quote_label(document["capex"][index])
 
-    # Only errors inside an entries or absent list have a row to identify.
-    if len(location) < 2 or not isinstance(location[1], int):
-        return label
+        messages.append(f"{label}: {issue['msg']}")
+    return "\n".join(messages)
 
-    section, index = location[:2]
-    record = document[section][index]
+
+def _quote_label(record: object) -> str:
+    """An invalid row may be missing some or all of its identifying fields."""
     if not isinstance(record, dict):
-        return label
+        return ""
 
-    fields = ("country", "action", "material")
+    fields = ("action", "material")
     name = " / ".join(str(record[key]) for key in fields if key in record)
-    return f"{label} ({name})" if name else label
+    return f" ({name})" if name else ""
