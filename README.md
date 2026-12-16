@@ -10,7 +10,7 @@ This service estimates the financial returns and risks of building renovation in
 
 Output detail ranges from homeowner summaries to distributions for professional analysis.
 
-See the [risk-assessment guide](docs/RISK_ASSESSMENT_API_FRONTEND_CHANGELOG.md) and [property-valuation guide](docs/ARV_API_FRONTEND_CHANGELOG.md) for inputs and outputs.
+See the [risk-assessment API reference](docs/API_ARCHITECTURE.md#api-1--risk-assessment-post-risk-assessment) and [property-valuation guide](docs/ARV_API_FRONTEND_CHANGELOG.md) for inputs and outputs.
 
 ## Run locally
 
