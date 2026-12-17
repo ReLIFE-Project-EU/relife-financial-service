@@ -918,6 +918,77 @@ def prepare_cashflow_inputs(
 # Main Monte Carlo runner
 # ─────────────────────────────────────────────────────────────────────────────
 
+def pct(a, qs=(5, 10, 25, 50, 75, 90, 95)):
+    # +inf (IRR with no negative year) ranks above every value; percentiles landing on it are None
+    a = np.sort(np.asarray(a, dtype=float))
+    a = a[~np.isnan(a)]
+    finite = a[np.isfinite(a)]
+    positions = {q: q / 100 * (a.size - 1) for q in qs}
+    return {
+        f"P{q}": float(np.interp(h, np.arange(finite.size), finite)) if h <= finite.size - 1 else None
+        for q, h in positions.items()
+    }
+
+
+def _draw_market_paths(
+    T: int,
+    n_sims: int,
+    seed: int,
+    electricity_tariff_eur_per_kwh: float | None,
+) -> tuple:
+    """Simulated inflation, loan rate, discount rate, electricity price and savings factor."""
+    # ── Market scenario calibration ───────────────────────────────────────────
+    inflation_rate_data = {
+        "optimistic":  pad_to_length([2.8,2.4,2.2,2.0,2.0,2.0,2.0,2.0,2.0,2.0, 2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0, 2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0], T),
+        "moderate":    pad_to_length([3.0,2.7,2.5,2.4,2.3,2.3,2.4,2.4,2.5,2.5, 2.4,2.4,2.3,2.3,2.3,2.3,2.3,2.3,2.3,2.3, 2.2,2.2,2.2,2.2,2.2,2.2,2.2,2.2,2.2,2.2], T),
+        "pessimistic": pad_to_length([3.5,3.3,3.2,3.0,2.9,2.8,2.9,3.0,3.1,3.2, 3.2,3.2,3.1,3.1,3.0,3.0,3.0,3.0,2.9,2.9, 2.8,2.8,2.7,2.7,2.7,2.6,2.6,2.6,2.5,2.5], T),
+    }
+    electricity_prices_data = {
+        "pessimistic": pad_to_length([0.221,0.229,0.237,0.245,0.253,0.261,0.269,0.277,0.285,0.293, 0.301,0.310,0.318,0.326,0.334,0.342,0.350,0.358], T),
+        "moderate":    pad_to_length([0.246,0.254,0.262,0.270,0.278,0.286,0.294,0.302,0.310,0.318, 0.326,0.335,0.343,0.351,0.359,0.367,0.375,0.383], T),
+        "optimistic":  pad_to_length([0.271,0.279,0.287,0.295,0.303,0.311,0.319,0.327,0.335,0.343, 0.351,0.360,0.368,0.376,0.384,0.392,0.400,0.408], T),
+    }
+    if electricity_tariff_eur_per_kwh is not None:
+        # Anchor year-one P50 while retaining relative growth and price uncertainty.
+        scale = electricity_tariff_eur_per_kwh / electricity_prices_data["moderate"][0]
+        electricity_prices_data = {
+            scenario: [price * scale for price in prices]
+            for scenario, prices in electricity_prices_data.items()
+        }
+    interest_rate_data = {
+        "optimistic":  pad_to_length([2.5,2.8,3.0,3.0,2.9,2.8,2.8,2.7,2.7,2.7, 2.6,2.6,2.6,2.5,2.5,2.5,2.5,2.5,2.5,2.5, 2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5], T),
+        "moderate":    pad_to_length([3.5,3.8,4.0,4.0,3.9,3.8,3.8,3.7,3.7,3.7, 3.6,3.6,3.6,3.5,3.5,3.5,3.5,3.5,3.5,3.5, 3.5,3.5,3.5,3.5,3.5,3.5,3.5,3.5,3.5,3.5], T),
+        "pessimistic": pad_to_length([5.0,5.3,5.5,5.5,5.4,5.3,5.3,5.2,5.2,5.2, 5.1,5.1,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0, 5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0], T),
+    }
+    discount_rate_data = {"optimistic": [0.03], "moderate": [0.05], "pessimistic": [0.07]}
+
+    dist_params = build_market_distributions(
+        inflation_rate_data=inflation_rate_data,
+        electricity_prices_data=electricity_prices_data,
+        interest_rate_data=interest_rate_data,
+        discount_rate_data=discount_rate_data,
+        project_lifetime=T,
+    )
+
+    # ── Monte Carlo draws ─────────────────────────────────────────────────────
+    rng = np.random.default_rng(seed)
+    infl = rng.normal(dist_params["inflation"]["mu"],  dist_params["inflation"]["sigma"],  size=(n_sims, T))
+    rate = rng.normal(dist_params["loan_rate"]["mu"],  dist_params["loan_rate"]["sigma"],  size=(n_sims, T))
+    disc = rng.normal(dist_params["discount"]["mu"],   dist_params["discount"]["sigma"],   size=(n_sims, T))
+    elec = np.exp(rng.normal(dist_params["elec_price"]["mu_ln"], dist_params["elec_price"]["sigma_ln"], size=(n_sims, T)))
+
+    es_dist = build_energy_savings_factor_distribution()
+    energy_savings_factor = rng.normal(es_dist["mu"], es_dist["sigma"], size=n_sims)
+
+    infl  = np.maximum(infl,  -50.0)
+    rate  = np.maximum(rate,    0.0)
+    disc  = np.maximum(disc,  -0.99)
+    elec  = np.maximum(elec,   1e-9)
+    energy_savings_factor = np.maximum(energy_savings_factor, 0.0)
+
+    return infl, rate, disc, elec, energy_savings_factor
+
+
 def get_kpi_results(
     *,
     capex: float,
@@ -979,54 +1050,9 @@ def get_kpi_results(
 
     T = project_lifetime
 
-    # ── Market scenario calibration ───────────────────────────────────────────
-    inflation_rate_data = {
-        "optimistic":  pad_to_length([2.8,2.4,2.2,2.0,2.0,2.0,2.0,2.0,2.0,2.0, 2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0, 2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0], T),
-        "moderate":    pad_to_length([3.0,2.7,2.5,2.4,2.3,2.3,2.4,2.4,2.5,2.5, 2.4,2.4,2.3,2.3,2.3,2.3,2.3,2.3,2.3,2.3, 2.2,2.2,2.2,2.2,2.2,2.2,2.2,2.2,2.2,2.2], T),
-        "pessimistic": pad_to_length([3.5,3.3,3.2,3.0,2.9,2.8,2.9,3.0,3.1,3.2, 3.2,3.2,3.1,3.1,3.0,3.0,3.0,3.0,2.9,2.9, 2.8,2.8,2.7,2.7,2.7,2.6,2.6,2.6,2.5,2.5], T),
-    }
-    electricity_prices_data = {
-        "pessimistic": pad_to_length([0.221,0.229,0.237,0.245,0.253,0.261,0.269,0.277,0.285,0.293, 0.301,0.310,0.318,0.326,0.334,0.342,0.350,0.358], T),
-        "moderate":    pad_to_length([0.246,0.254,0.262,0.270,0.278,0.286,0.294,0.302,0.310,0.318, 0.326,0.335,0.343,0.351,0.359,0.367,0.375,0.383], T),
-        "optimistic":  pad_to_length([0.271,0.279,0.287,0.295,0.303,0.311,0.319,0.327,0.335,0.343, 0.351,0.360,0.368,0.376,0.384,0.392,0.400,0.408], T),
-    }
-    if electricity_tariff_eur_per_kwh is not None:
-        # Anchor year-one P50 while retaining relative growth and price uncertainty.
-        scale = electricity_tariff_eur_per_kwh / electricity_prices_data["moderate"][0]
-        electricity_prices_data = {
-            scenario: [price * scale for price in prices]
-            for scenario, prices in electricity_prices_data.items()
-        }
-    interest_rate_data = {
-        "optimistic":  pad_to_length([2.5,2.8,3.0,3.0,2.9,2.8,2.8,2.7,2.7,2.7, 2.6,2.6,2.6,2.5,2.5,2.5,2.5,2.5,2.5,2.5, 2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5], T),
-        "moderate":    pad_to_length([3.5,3.8,4.0,4.0,3.9,3.8,3.8,3.7,3.7,3.7, 3.6,3.6,3.6,3.5,3.5,3.5,3.5,3.5,3.5,3.5, 3.5,3.5,3.5,3.5,3.5,3.5,3.5,3.5,3.5,3.5], T),
-        "pessimistic": pad_to_length([5.0,5.3,5.5,5.5,5.4,5.3,5.3,5.2,5.2,5.2, 5.1,5.1,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0, 5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0,5.0], T),
-    }
-    discount_rate_data = {"optimistic": [0.03], "moderate": [0.05], "pessimistic": [0.07]}
-
-    dist_params = build_market_distributions(
-        inflation_rate_data=inflation_rate_data,
-        electricity_prices_data=electricity_prices_data,
-        interest_rate_data=interest_rate_data,
-        discount_rate_data=discount_rate_data,
-        project_lifetime=T,
+    infl, rate, disc, elec, energy_savings_factor = _draw_market_paths(
+        T, n_sims, seed, electricity_tariff_eur_per_kwh
     )
-
-    # ── Monte Carlo draws ─────────────────────────────────────────────────────
-    rng = np.random.default_rng(seed)
-    infl = rng.normal(dist_params["inflation"]["mu"],  dist_params["inflation"]["sigma"],  size=(n_sims, T))
-    rate = rng.normal(dist_params["loan_rate"]["mu"],  dist_params["loan_rate"]["sigma"],  size=(n_sims, T))
-    disc = rng.normal(dist_params["discount"]["mu"],   dist_params["discount"]["sigma"],   size=(n_sims, T))
-    elec = np.exp(rng.normal(dist_params["elec_price"]["mu_ln"], dist_params["elec_price"]["sigma_ln"], size=(n_sims, T)))
-
-    es_dist = build_energy_savings_factor_distribution()
-    energy_savings_factor = rng.normal(es_dist["mu"], es_dist["sigma"], size=n_sims)
-
-    infl  = np.maximum(infl,  -50.0)
-    rate  = np.maximum(rate,    0.0)
-    disc  = np.maximum(disc,  -0.99)
-    elec  = np.maximum(elec,   1e-9)
-    energy_savings_factor = np.maximum(energy_savings_factor, 0.0)
 
     # ── Per-scheme simulation ─────────────────────────────────────────────────
     results: dict = {}
@@ -1082,17 +1108,6 @@ def get_kpi_results(
         pbp_censored = np.where(~np.isfinite(pbp_arr) | (pbp_arr > T), censor, pbp_arr)
         dpp_censored = np.where(~np.isfinite(dpp_arr) | (dpp_arr > T), censor, dpp_arr)
         disc_target = float(np.nanmedian(disc[:, 0]))
-
-        def pct(a, qs=(5, 10, 25, 50, 75, 90, 95)):
-            # +inf (IRR with no negative year) ranks above every value; percentiles landing on it are None
-            a = np.sort(np.asarray(a, dtype=float))
-            a = a[~np.isnan(a)]
-            finite = a[np.isfinite(a)]
-            positions = {q: q / 100 * (a.size - 1) for q in qs}
-            return {
-                f"P{q}": float(np.interp(h, np.arange(finite.size), finite)) if h <= finite.size - 1 else None
-                for q, h in positions.items()
-            }
 
         def pct_by_year(paths, qs=(5, 10, 25, 50, 75, 90, 95)):
             arr = np.asarray(paths, dtype=float)
