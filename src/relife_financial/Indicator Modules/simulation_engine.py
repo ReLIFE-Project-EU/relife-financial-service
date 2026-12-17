@@ -18,6 +18,7 @@ Scenario calibration:
 from __future__ import annotations
 
 import math
+from decimal import Decimal
 from typing import Any, Callable
 
 import numpy as np
@@ -630,6 +631,11 @@ def cash_flows_epc_guaranteed_savings(
     return flows, inflows, outflows
 
 
+def _initial_crowdfunding_flows(capex: float, loan_crowd: float, net_proceeds: float) -> tuple:
+    upfront = capex - net_proceeds
+    return [-upfront], [loan_crowd], [loan_crowd + upfront]
+
+
 def cash_flows_lending_crowdfunding(
     capex: float,
     annual_energy_savings: float,
@@ -640,13 +646,11 @@ def cash_flows_lending_crowdfunding(
     loan_crowd: float,
     fixed_interest: float,
     term_years: int,
-    fee_plat: float,
+    *,
+    net_proceeds: float,
 ) -> tuple:
-    """Family 3 -- Lending crowdfunding. fixed_interest and fee_plat are fractions."""
-    plat_cost = loan_crowd * fee_plat
-    flows = [loan_crowd - plat_cost - capex]
-    inflows = [loan_crowd]
-    outflows = [plat_cost + capex]
+    """Family 3 -- Lending crowdfunding. Repay the full amount raised, including fees."""
+    flows, inflows, outflows = _initial_crowdfunding_flows(capex, loan_crowd, net_proceeds)
     r = fixed_interest
     if term_years > 0 and r > 0:
         debt_payment = loan_crowd * (r * (1 + r) ** term_years) / ((1 + r) ** term_years - 1)
@@ -683,13 +687,11 @@ def cash_flows_royalty_crowdfunding(
     loan_crowd: float,
     royalty_rate: float,
     term_years: int,
-    fee_plat: float,
+    *,
+    net_proceeds: float,
 ) -> tuple:
-    """Family 3 -- Royalty crowdfunding. royalty_rate and fee_plat are fractions."""
-    plat_cost = loan_crowd * fee_plat
-    flows = [loan_crowd - plat_cost - capex]
-    inflows = [loan_crowd]
-    outflows = [plat_cost + capex]
+    """Family 3 -- Royalty crowdfunding. royalty_rate is a fraction of revenue."""
+    flows, inflows, outflows = _initial_crowdfunding_flows(capex, loan_crowd, net_proceeds)
     cumulative_infl = 1.0
     for t in range(1, project_lifetime + 1):
         idx = t - 1
@@ -772,37 +774,18 @@ SCHEME_FAMILY: dict = {
 }
 
 
-_LOAN_ROUNDING_EUR = 1.0  # A loan this close to capex covers all of it (whole-euro rounding)
-
-# Schemes whose remaining balance is repaid in the last simulated year when term_years > project_lifetime
-REPAID_AT_END_SCHEMES = {
-    "bank_loan", "green_bond_loan", "green_bond_bullet", "on_bill",
-    "epc_guaranteed_savings", "lending_crowdfunding",
-}
+_LOAN_ROUNDING_EUR = 1
 
 
-def _financed_amount(details: dict, key: str, ctx: dict) -> float:
-    """Amount raised to fund capex; capped at capex, so it cannot exceed it beyond whole-euro rounding."""
-    amount = float(details[key])
-    if abs(ctx["capex"] - amount) < _LOAN_ROUNDING_EUR:
-        amount = ctx["capex"]
-    _ensure(amount <= ctx["capex"], f"{key} cannot exceed capex.", SchemeConfigurationError)
-    return amount
-
-
-def _scheme_warnings(scheme_type: str, base_inputs: dict, project_lifetime: int) -> list:
-    """Notes on modelling assumptions that change a scheme's results, for display alongside them."""
-    warnings = []
-    term_years = base_inputs.get("term_years", 0)
-    if scheme_type in REPAID_AT_END_SCHEMES and term_years > project_lifetime:
-        warnings.append({
-            "code": "balance_repaid_at_end",
-            "message": (
-                f"The {term_years}-year term is longer than the {project_lifetime}-year project lifetime; "
-                f"the balance still owed is repaid in year {project_lifetime}."
-            ),
-        })
-    return warnings
+def _validated_proceeds(amount: float, capex: float, field: str, *, fee_rate: float = 0.0) -> float:
+    """Treat a difference of less than one euro after fees as whole-euro rounding."""
+    # Keep the €1 boundary exact when subtracting a percentage fee.
+    net = Decimal(str(amount)) * (1 - Decimal(str(fee_rate)))
+    difference = net - Decimal(str(capex))
+    if abs(difference) < _LOAN_ROUNDING_EUR:
+        return capex
+    _ensure(difference <= 0, f"{field} cannot exceed capex.", SchemeConfigurationError)
+    return float(net)
 
 
 def _scheme_builder(scheme_type: str, details: dict, ctx: dict) -> dict:
@@ -820,13 +803,17 @@ def _scheme_builder(scheme_type: str, details: dict, ctx: dict) -> dict:
         return common
 
     if scheme_type == "bank_loan":
-        return {**common, "loan_amount": _financed_amount(details, "loan_amount", ctx), "loan_interest_rate": None, "term_years": int(details["term_years"])}
+        loan_amount = _validated_proceeds(float(details["loan_amount"]), ctx["capex"], "loan_amount")
+        return {**common, "loan_amount": loan_amount, "loan_interest_rate": None, "term_years": int(details["term_years"])}
 
-    if scheme_type == "green_bond_loan":
-        return {**common, "gb_proceeds": _financed_amount(details, "gb_proceeds", ctx), "term_years": int(details["term_years"]), "fixed_interest": float(details["fixed_interest"]), "OM_green": float(details["OM_green"])}
-
-    if scheme_type == "green_bond_bullet":
-        return {**common, "gb_proceeds": _financed_amount(details, "gb_proceeds", ctx), "term_years": int(details["term_years"]), "fixed_interest": float(details["fixed_interest"]), "OM_green": float(details["OM_green"])}
+    if scheme_type in ("green_bond_loan", "green_bond_bullet"):
+        return {
+            **common,
+            "gb_proceeds": _validated_proceeds(float(details["gb_proceeds"]), ctx["capex"], "gb_proceeds"),
+            "term_years": int(details["term_years"]),
+            "fixed_interest": float(details["fixed_interest"]),
+            "OM_green": float(details["OM_green"]),
+        }
 
     if scheme_type == "on_bill":
         return {**common, "term_years": int(details["term_years"]), "fixed_interest": float(details["fixed_interest"])}
@@ -857,11 +844,19 @@ def _scheme_builder(scheme_type: str, details: dict, ctx: dict) -> dict:
     if scheme_type == "epc_guaranteed_savings":
         return {**common, "loan_interest_rate": None, "term_years": int(details["term_years"]), "gs": float(details["gs"])}
 
-    if scheme_type == "lending_crowdfunding":
-        return {**common, "loan_crowd": _financed_amount(details, "loan_crowd", ctx), "fixed_interest": float(details["fixed_interest"]), "term_years": int(details["term_years"]), "fee_plat": float(details["fee_plat"])}
-
-    if scheme_type == "royalty_crowdfunding":
-        return {**common, "loan_crowd": _financed_amount(details, "loan_crowd", ctx), "royalty_rate": float(details["royalty_rate"]), "term_years": int(details["term_years"]), "fee_plat": float(details["fee_plat"])}
+    if scheme_type in ("lending_crowdfunding", "royalty_crowdfunding"):
+        gross_amount = float(details["loan_crowd"])
+        net_proceeds = _validated_proceeds(
+            gross_amount, ctx["capex"], "loan_crowd after platform fees", fee_rate=float(details["fee_plat"])
+        )
+        rate_field = "fixed_interest" if scheme_type == "lending_crowdfunding" else "royalty_rate"
+        return {
+            **common,
+            "loan_crowd": gross_amount,
+            "net_proceeds": net_proceeds,
+            "term_years": int(details["term_years"]),
+            rate_field: float(details[rate_field]),
+        }
 
     if scheme_type == "equity_crowdfunding":
         return {**common, "equity_crowd": float(details["equity_crowd"]), "share_crowd": float(details["share_crowd"]), "fee_plat": float(details["fee_plat"])}
@@ -961,7 +956,7 @@ def get_kpi_results(
     -------
     dict
         Keys are scheme_type strings. Each value contains:
-        scheme_id, scheme_family, warnings, summary, kpi_histograms, cashflow_distributions.
+        scheme_id, scheme_family, summary, kpi_histograms, cashflow_distributions.
     """
     _ensure(capex > 0,                   "capex must be positive.")
     _ensure(annual_energy_savings > 0,   "annual_energy_savings must be positive.")
@@ -1109,7 +1104,6 @@ def get_kpi_results(
         results[scheme_type] = {
             "scheme_id":     scheme_def["scheme_id"],
             "scheme_family": scheme_family,
-            "warnings":      _scheme_warnings(scheme_type, base_inputs, T),
             "summary": {
                 "percentiles": {
                     "IRR":             pct(irr),

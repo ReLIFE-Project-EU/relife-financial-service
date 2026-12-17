@@ -27,9 +27,16 @@ def _p50(capex, scheme):
     return {kpi: values["P50"] for kpi, values in results[scheme[0]]["summary"]["percentiles"].items()}
 
 
-def test_full_loan_rounded_to_whole_euros_has_no_roi_or_irr():
+@pytest.mark.parametrize(
+    "scheme",
+    [
+        ("bank_loan", {"loan_amount": 8500, "term_years": 10}),
+        ("green_bond_loan", {"gb_proceeds": 8500, "term_years": 10, "fixed_interest": 0.03, "OM_green": 0}),
+    ],
+)
+def test_full_loan_rounded_to_whole_euros_has_no_roi_or_irr(scheme):
     """#13: a 100% loan rounded to whole euros, with savings above every loan payment."""
-    p50 = _p50(8500.40, ("bank_loan", {"loan_amount": 8500, "term_years": 10}))
+    p50 = _p50(8500.40, scheme)
     assert p50["PBP"] == 0
     assert p50["ROI"] is None
     assert p50["IRR"] is None
@@ -73,55 +80,49 @@ def test_loan_longer_than_simulation_is_fully_repaid(scheme_type, details, princ
 
 
 @pytest.mark.parametrize(
-    "scheme_type, details, key",
+    "scheme_type, details",
     [
-        ("bank_loan", {"loan_amount": 70000, "term_years": 10}, "loan_amount"),
-        ("green_bond_loan", {"gb_proceeds": 70000, "term_years": 10, "fixed_interest": 0.03, "OM_green": 0}, "gb_proceeds"),
-        ("green_bond_bullet", {"gb_proceeds": 70000, "term_years": 10, "fixed_interest": 0.03, "OM_green": 0}, "gb_proceeds"),
-        ("lending_crowdfunding", {"loan_crowd": 70000, "fixed_interest": 0.05, "term_years": 10, "fee_plat": 0.02}, "loan_crowd"),
-        ("royalty_crowdfunding", {"loan_crowd": 70000, "royalty_rate": 0.1, "term_years": 10, "fee_plat": 0.02}, "loan_crowd"),
+        ("bank_loan", {"loan_amount": 55_810.23}),
+        ("green_bond_loan", {"gb_proceeds": 55_810.23, "fixed_interest": 0, "OM_green": 0}),
+        ("green_bond_bullet", {"gb_proceeds": 55_810.23, "fixed_interest": 0, "OM_green": 0}),
+        ("lending_crowdfunding", {"loan_crowd": 60_011, "fee_plat": 0.07, "fixed_interest": 0}),
+        ("royalty_crowdfunding", {"loan_crowd": 60_011, "fee_plat": 0.07, "royalty_rate": 0.1}),
     ],
 )
-def test_financed_amount_above_capex_is_rejected(scheme_type, details, key):
-    with pytest.raises(SchemeConfigurationError, match=f"{key} cannot exceed capex"):
+def test_financing_one_euro_above_capex_is_rejected(scheme_type, details):
+    # €60,011 less 7% is exactly €55,810.23. Float arithmetic can put the excess just below €1.
+    with pytest.raises(SchemeConfigurationError, match="cannot exceed capex"):
         create_scheme_definitions(
-            capex=60000, annual_energy_savings=10000, annual_maintenace_cost=0,
-            project_lifetime=20, schemes=[(scheme_type, details)],
+            capex=55_809.23, annual_energy_savings=1, annual_maintenace_cost=0,
+            project_lifetime=10, schemes=[(scheme_type, {**details, "term_years": 10})],
         )
 
 
-def test_financed_amount_rounded_to_whole_euros_covers_capex():
-    (scheme,) = create_scheme_definitions(
-        capex=60000.40, annual_energy_savings=10000, annual_maintenace_cost=0, project_lifetime=20,
-        schemes=[("green_bond_loan", {"gb_proceeds": 60000, "term_years": 10, "fixed_interest": 0.03, "OM_green": 0})],
-    )
-    assert scheme["base_inputs"]["gb_proceeds"] == 60000.40
-
-
-def _warnings(scheme, lifetime=20):
-    results = get_kpi_results(
-        capex=60000, annual_energy_savings=27400, annual_maintenace_cost=500,
-        project_lifetime=lifetime, schemes=[scheme], n_sims=50,
-    )
-    return results[scheme[0]]["warnings"]
-
-
-def test_warns_when_loan_outlasts_simulation():
-    (warning,) = _warnings(("bank_loan", {"loan_amount": 30000, "term_years": 25}))
-    assert warning["code"] == "balance_repaid_at_end"
-    assert "year 20" in warning["message"]
-
-
 @pytest.mark.parametrize(
-    "scheme",
+    "scheme_type, terms",
     [
-        ("bank_loan", {"loan_amount": 30000, "term_years": 20}),
-        ("equity", {}),
-        ("royalty_crowdfunding", {"loan_crowd": 30000, "royalty_rate": 0.1, "term_years": 25, "fee_plat": 0.02}),
+        ("lending_crowdfunding", {"fixed_interest": 0}),
+        ("royalty_crowdfunding", {"royalty_rate": 0.1}),
     ],
 )
-def test_no_warning_without_balance_left_at_end(scheme):
-    assert _warnings(scheme) == []
+@pytest.mark.parametrize(
+    "raised, upfront",
+    [(60_000, 2400), (62_500, 0), (62_499, 0), (62_501, 0)],
+)
+def test_crowdfunding_applies_the_capex_limit_after_fees(scheme_type, terms, raised, upfront):
+    """€62,500 less 4% covers the project. A €1 change in funding changes the proceeds by €0.96."""
+    details = {**terms, "loan_crowd": raised, "fee_plat": 0.04, "term_years": 1}
+    (scheme,) = create_scheme_definitions(
+        capex=60_000, annual_energy_savings=1, annual_maintenace_cost=0,
+        project_lifetime=1, schemes=[(scheme_type, details)],
+    )
+    inputs = prepare_cashflow_inputs(scheme["base_inputs"], [0], [0])
+    flows, inflows, outflows = scheme["cashflow_function"](**inputs)
+    assert flows[0] == -upfront
+    assert inflows[0] == raised
+    assert outflows[0] == raised + upfront
+    if scheme_type == "lending_crowdfunding":
+        assert outflows[1] == raised
 
 
 def test_tariff_scales_inflow_percentiles_without_changing_other_market_inputs():
