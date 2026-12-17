@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from relife_financial.config.logging import configure_logging
 from relife_financial.routes import auth, health
-from relife_financial.routes import risk_assessment, arv, renovation_costs
+from relife_financial.routes import risk_assessment, arv, renovation_costs, break_even_investment
 
 # Dynamically determine the package name
 package_name = __name__.split(".")[0]
@@ -41,6 +41,9 @@ app.include_router(risk_assessment.router)
 
 # Reference renovation costs endpoint
 app.include_router(renovation_costs.router)
+
+# Break-even investment endpoint
+app.include_router(break_even_investment.router)
 
 # After Renovation Value (ARV) endpoint
 app.include_router(arv.router)

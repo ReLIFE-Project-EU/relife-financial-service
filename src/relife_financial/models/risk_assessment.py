@@ -364,7 +364,8 @@ class RiskAssessmentResponse(BaseModel):
 
     results is keyed by scheme_type and contains:
       - scheme_id, scheme_family
-      - summary: percentiles (P5-P95) + probabilities + n_sims + disc_target_used
+      - summary: percentiles (P5-P95) + probabilities + n_sims + disc_target_used;
+        the equity scheme adds break_even_investment (P5-P95)
       - cashflow_distributions: per-year P5-P95 fan charts (private and above)
       - kpi_histograms: feasible/infeasible histograms (professional and above)
     """
@@ -407,3 +408,35 @@ class RiskAssessmentResponse(BaseModel):
             ]
         }
     }
+
+
+class BreakEvenInvestmentRequest(BaseModel):
+    """Request model for the break-even investment of a self-funded renovation."""
+
+    annual_energy_savings: float = RiskAssessmentRequest.model_fields["annual_energy_savings"]
+    annual_maintenance_cost: float = Field(
+        ..., ge=0,
+        description="Annual O&M cost in today's money (EUR/year).",
+        examples=[100],
+    )
+    project_lifetime: int = RiskAssessmentRequest.model_fields["project_lifetime"]
+    electricity_tariff_eur_per_kwh: Optional[float] = RiskAssessmentRequest.model_fields[
+        "electricity_tariff_eur_per_kwh"
+    ]
+
+
+class BreakEvenInvestmentResponse(BaseModel):
+    """Break-even investment across the simulated outcomes."""
+
+    break_even_investment: Dict[str, Optional[float]] = Field(
+        ...,
+        description=(
+            "Percentiles (P5-P95) of the investment (EUR) that the simulated energy savings, "
+            "net of maintenance, repay over the evaluation horizon. Negative when "
+            "maintenance outweighs the savings."
+        ),
+    )
+    metadata: Dict[str, Any] = Field(
+        ...,
+        description="Inputs used and the number of simulations.",
+    )

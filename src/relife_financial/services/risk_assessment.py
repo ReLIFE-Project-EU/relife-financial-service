@@ -19,15 +19,22 @@ if str(indicator_modules_path) not in sys.path:
 from simulation_engine import (
     SchemeConfigurationError,
     FinancialSimulationError,
+    get_break_even_investment,
     get_kpi_results,
 )
 
 from ..data.lookup import compute_capex_breakdown, compute_opex
 from ..models.risk_assessment import (
+    BreakEvenInvestmentRequest,
+    BreakEvenInvestmentResponse,
     OutputLevel,
     RiskAssessmentRequest,
     RiskAssessmentResponse,
 )
+
+# Both endpoints run the same draws, so their break-even investments agree.
+N_SIMS = 10000
+SEED = 42
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -122,8 +129,8 @@ async def perform_risk_assessment(request: RiskAssessmentRequest) -> RiskAssessm
             annual_maintenace_cost=opex,
             project_lifetime=request.project_lifetime,
             schemes=schemes,
-            n_sims=10000,
-            seed=42,
+            n_sims=N_SIMS,
+            seed=SEED,
             electricity_tariff_eur_per_kwh=request.electricity_tariff_eur_per_kwh,
         )
     except SchemeConfigurationError as exc:
@@ -162,9 +169,27 @@ async def perform_risk_assessment(request: RiskAssessmentRequest) -> RiskAssessm
         "scheme_types":             list(results.keys()),
         "output_level":             request.output_level.value,
         "indicators_requested":     request.indicators,
-        "n_sims":                   10000,
+        "n_sims":                   N_SIMS,
     })
     if capex_breakdown is not None:
         metadata["capex_breakdown"] = capex_breakdown
 
     return RiskAssessmentResponse(results=results, metadata=metadata)
+
+
+async def estimate_break_even_investment(request: BreakEvenInvestmentRequest) -> BreakEvenInvestmentResponse:
+    """Break-even investment of a self-funded renovation, without an investment cost."""
+    # CPU-bound, like the risk assessment: keep the event loop free.
+    percentiles = await asyncio.to_thread(
+        get_break_even_investment,
+        annual_energy_savings=request.annual_energy_savings,
+        annual_maintenace_cost=request.annual_maintenance_cost,
+        project_lifetime=request.project_lifetime,
+        n_sims=N_SIMS,
+        seed=SEED,
+        electricity_tariff_eur_per_kwh=request.electricity_tariff_eur_per_kwh,
+    )
+    return BreakEvenInvestmentResponse(
+        break_even_investment=_sanitize_for_json(percentiles),
+        metadata={**request.model_dump(), "n_sims": N_SIMS},
+    )

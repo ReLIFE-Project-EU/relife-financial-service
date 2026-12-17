@@ -930,6 +930,11 @@ def pct(a, qs=(5, 10, 25, 50, 75, 90, 95)):
     }
 
 
+def _break_even_investment(d_r: float, flows: list) -> float:
+    """Upfront payment that brings a self-funded project's NPV to zero: its operating years valued today."""
+    return NPV(d_r, [0.0, *flows[1:]])
+
+
 def _draw_market_paths(
     T: int,
     n_sims: int,
@@ -1068,6 +1073,7 @@ def get_kpi_results(
         pbp_arr         = np.full(n_sims, np.nan)
         dpp_arr         = np.full(n_sims, np.nan)
         roi_arr         = np.full(n_sims, np.nan)
+        break_even      = np.full(n_sims, np.nan)
         total_repayment = np.full(n_sims, np.nan)
         cashflow_paths  = np.full((n_sims, T + 1), np.nan)
         inflow_paths    = np.full((n_sims, T + 1), np.nan)
@@ -1092,6 +1098,8 @@ def get_kpi_results(
                 pbp_arr[i]     = PBP(flows)
                 dpp_arr[i]     = DPP(float(disc[i, 0]), T, flows)
                 roi_arr[i]     = ROI(flows)
+                if scheme_type == "equity":
+                    break_even[i] = _break_even_investment(float(disc[i, 0]), flows)
                 total_repayment[i] = float(np.sum(np.asarray(outflows_i[1:], dtype=float)))
 
                 cashflow_paths[i, :] = np.asarray(flows, dtype=float)
@@ -1150,5 +1158,40 @@ def get_kpi_results(
                 "outflows":   pct_by_year(outflow_paths),
             },
         }
+        if scheme_type == "equity":
+            # Other schemes tie their repayments to the investment, so only own funds have one.
+            results[scheme_type]["summary"]["break_even_investment"] = pct(break_even)
 
     return results
+
+
+def get_break_even_investment(
+    *,
+    annual_energy_savings: float,
+    annual_maintenace_cost: float,
+    project_lifetime: int,
+    n_sims: int = 10000,
+    seed: int = 42,
+    electricity_tariff_eur_per_kwh: float | None = None,
+) -> dict:
+    """
+    Percentiles of the break-even investment of a self-funded renovation.
+
+    Needs no investment cost. Draws the same market paths as get_kpi_results, so
+    the figures match the ones its equity scheme reports for the same inputs.
+    """
+    infl, _, disc, elec, energy_savings_factor = _draw_market_paths(
+        project_lifetime, n_sims, seed, electricity_tariff_eur_per_kwh
+    )
+    break_even = np.full(n_sims, np.nan)
+    for i in range(n_sims):
+        flows, _, _ = cash_flows(
+            capex=0.0,
+            annual_energy_savings=annual_energy_savings * float(energy_savings_factor[i]),
+            annual_maintenace_cost=annual_maintenace_cost,
+            project_lifetime=project_lifetime,
+            electricity_prices=elec[i].tolist(),
+            inflation_rate=infl[i].tolist(),
+        )
+        break_even[i] = _break_even_investment(float(disc[i, 0]), flows)
+    return pct(break_even)
