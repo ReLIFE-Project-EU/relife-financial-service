@@ -5,7 +5,13 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, BeforeValidator, Field, model_validator
 
-from relife_financial.data.enums import Action, Country, PriceUnit
+from relife_financial.data.enums import (
+    Action,
+    Country,
+    PriceUnit,
+    PricingLimitation,
+    PricingMethod,
+)
 from relife_financial.data.lookup import resolve_country
 from relife_financial.models.risk_assessment import RenovationMeasure
 
@@ -47,6 +53,25 @@ class InvestmentUnavailable(StrEnum):
     NO_PRICE = "no_price"
 
 
+class ListedPrice(BaseModel):
+    """One reference price behind a unit price, in the unit of its measure."""
+
+    unit_price: float
+    material: str | None
+    source: str | None
+    source_url: str | None = Field(
+        default=None, description="Omitted unless the source has a single link."
+    )
+
+
+class PriceDetails(BaseModel):
+    """How the unit price was derived and the reference prices it used."""
+
+    method: PricingMethod
+    limitations: list[PricingLimitation]
+    prices: list[ListedPrice]
+
+
 class InvestmentCost(BaseModel):
     """A fixed price has no billing quantity."""
 
@@ -54,6 +79,7 @@ class InvestmentCost(BaseModel):
     unit: PriceUnit
     unit_price: float
     cost: float
+    price_details: PriceDetails
 
 
 class ActionCosts(BaseModel):

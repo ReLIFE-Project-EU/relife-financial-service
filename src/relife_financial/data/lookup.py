@@ -1,12 +1,13 @@
 """Price renovation packages using the reference data validated at startup."""
 
+import re
 import statistics
 from collections.abc import Sequence
-from typing import Protocol, TypedDict, runtime_checkable
+from typing import NotRequired, Protocol, TypedDict, runtime_checkable
 
 from .dataset_io import load_costs
 from .datasets import CapexEntry, CountryCosts
-from .enums import Action, Country, PriceUnit
+from .enums import Action, Country, PriceUnit, PricingLimitation, PricingMethod
 
 
 @runtime_checkable
@@ -19,6 +20,23 @@ class ActionLike(Protocol):
     material: str | None
 
 
+class ListedPrice(TypedDict):
+    """One reference price behind a unit price, in the unit of its measure."""
+
+    unit_price: float
+    material: str | None
+    source: str | None
+    source_url: NotRequired[str]
+
+
+class PriceDetails(TypedDict):
+    """How a unit price was derived and the reference prices it used."""
+
+    method: PricingMethod
+    limitations: list[PricingLimitation]
+    prices: list[ListedPrice]
+
+
 class CapexBreakdownRow(TypedDict):
     """One measure in the API response. Fixed prices have no billing quantity."""
 
@@ -27,6 +45,7 @@ class CapexBreakdownRow(TypedDict):
     unit: str
     quantity: float | None
     cost: float
+    price_details: PriceDetails
 
 
 _COSTS_BY_COUNTRY = load_costs()
@@ -34,6 +53,12 @@ ALL_ACTIONS = sorted(action.value for action in Action)
 _COUNTRY_NAMES = {country.lower(): country for country in Country}
 _COUNTRY_NAMES |= {country.iso_code.lower(): country for country in Country}
 _COUNTRY_NAMES["czechia"] = Country.CZECH_REPUBLIC
+_SINGLE_URL = re.compile(r"https?://\S+")
+# A fixed price has neither limitation: it ignores capacity altogether.
+_UNIT_LIMITATIONS = {
+    PriceUnit.PER_M2: PricingLimitation.TARGET_U_VALUE_NOT_PRICED,
+    PriceUnit.PER_KW: PricingLimitation.PROPORTIONAL_TO_CAPACITY,
+}
 
 
 class PriceUnavailableError(ValueError):
@@ -117,21 +142,55 @@ def _price_measure(
     # Validation guarantees that all variants use the same unit.
     unit = variants[0].unit
     quantity = _billing_quantity(measure, unit)
-    selected = _filter_by_material(variants, measure.material)
-    rates = [entry.unit_price for entry in selected if entry.unit_price is not None]
-    if not rates:
+    matches = _with_material(variants, measure.material)
+    selected = matches or variants
+    priced = [entry for entry in selected if entry.unit_price is not None]
+    if not priced:
         raise PriceUnavailableError(
             f"No price_m2 data for country='{requested_country}', action='{action}'."
         )
 
-    unit_price = statistics.mean(rates)
+    limitations = []
+    if measure.material is not None and not matches:
+        limitations.append(PricingLimitation.MATERIAL_NOT_MATCHED)
+    if unit in _UNIT_LIMITATIONS:
+        limitations.append(_UNIT_LIMITATIONS[unit])
+
+    unit_price = statistics.mean(entry.unit_price for entry in priced)
     return {
         "action": action.value,
         "unit_price": unit_price,
         "unit": unit.value,
         "quantity": quantity,
         "cost": unit_price if quantity is None else unit_price * quantity,
+        "price_details": {
+            "method": (
+                PricingMethod.AVERAGE if len(priced) > 1 else PricingMethod.SINGLE_PRICE
+            ),
+            "limitations": limitations,
+            "prices": [_listed_price(entry) for entry in priced],
+        },
     }
+
+
+def _listed_price(entry: CapexEntry) -> ListedPrice:
+    price: ListedPrice = {
+        "unit_price": entry.unit_price,
+        "material": entry.material,
+        "source": entry.source,
+    }
+    url = _single_url(entry.source_hyperlink) or _single_url(entry.source_link)
+    if url is not None:
+        price["source_url"] = url
+    return price
+
+
+def _single_url(link: str | None) -> str | None:
+    """A link cell can hold several URLs or plain text; neither is a usable link."""
+    if link is None:
+        return None
+    link = link.strip()
+    return link if _SINGLE_URL.fullmatch(link) else None
 
 
 def _billing_quantity(measure: ActionLike, unit: PriceUnit) -> float | None:
@@ -146,17 +205,14 @@ def _billing_quantity(measure: ActionLike, unit: PriceUnit) -> float | None:
     return None if unit == PriceUnit.FIXED else measure.capacity_kw
 
 
-def _filter_by_material(
-    variants: list[CapexEntry], material: str | None
-) -> list[CapexEntry]:
-    """Omitted and unrecognised materials both fall back to all variants."""
+def _with_material(variants: list[CapexEntry], material: str | None) -> list[CapexEntry]:
+    """Variants of the requested material, ignoring case. Empty when it is omitted."""
     if material is None:
-        return variants
+        return []
 
     requested = material.lower()
-    matches = [
+    return [
         entry
         for entry in variants
         if entry.material and entry.material.lower() == requested
     ]
-    return matches or variants

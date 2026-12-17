@@ -77,3 +77,20 @@ class PriceUnit(StrEnum):
     PER_M2 = "EUR/m2"
     PER_KW = "EUR/kW"
     FIXED = "EUR"
+
+
+@unique
+class PricingMethod(StrEnum):
+    """How a unit price was derived from the reference prices."""
+
+    SINGLE_PRICE = "single_price"
+    AVERAGE = "average"
+
+
+@unique
+class PricingLimitation(StrEnum):
+    """What a unit price leaves out of the renovation it prices."""
+
+    MATERIAL_NOT_MATCHED = "material_not_matched"
+    TARGET_U_VALUE_NOT_PRICED = "target_u_value_not_priced"
+    PROPORTIONAL_TO_CAPACITY = "proportional_to_capacity"

@@ -1,5 +1,6 @@
 """Client-visible behavior of POST /renovation-costs."""
 
+import statistics
 from http import HTTPStatus
 
 import pytest
@@ -7,11 +8,18 @@ from fastapi.testclient import TestClient
 
 from relife_financial.app import app
 from relife_financial.data.dataset_io import load_costs
-from relife_financial.data.enums import AREA_ACTIONS, Action, Country
+from relife_financial.data.enums import (
+    AREA_ACTIONS,
+    Action,
+    Country,
+    PricingLimitation,
+    PricingMethod,
+)
 from relife_financial.models.risk_assessment import EquitySchemeInput, OutputLevel
 
 client = TestClient(app)
 PV = {"action": Action.PV, "capacity_kw": 4}
+UNKNOWN_MATERIAL = "a material no price lists"
 # The shortest assessment that still reports the looked-up costs.
 ASSESSMENT = {
     "annual_energy_savings": 1,
@@ -37,6 +45,11 @@ def _renovation_costs(**request) -> dict:
     return response.json()
 
 
+def _investment(country: Country, measure: dict) -> dict:
+    costs = _renovation_costs(investment_country=country, renovation_actions=[measure])
+    return costs["renovation_actions"][0]["investment"]
+
+
 def _has_price(costs, action: Action) -> bool:
     return any(
         entry.unit_price is not None for entry in costs.capex_by_action.get(action, [])
@@ -49,6 +62,15 @@ def _unpriced_measure(reference_costs) -> tuple[Country, Action]:
         for country, costs in reference_costs.items()
         for action in Action
         if not _has_price(costs, action)
+    )
+
+
+def _measure_with_several_prices(reference_costs) -> tuple[Country, Action]:
+    return next(
+        (country, action)
+        for country, costs in reference_costs.items()
+        for action, entries in costs.capex_by_action.items()
+        if sum(entry.unit_price is not None for entry in entries) > 1
     )
 
 
@@ -132,3 +154,38 @@ def test_each_part_is_optional_and_comes_from_its_own_country(reference_costs):
         == maintenance["annual_maintenance_total"]
         == reference_costs[maintained_in].annual_cost_eur[Action.PV]
     )
+
+
+def test_an_average_price_is_the_mean_of_the_prices_it_lists(reference_costs):
+    """Users must be able to check the price shown against the prices behind it."""
+    country, action = _measure_with_several_prices(reference_costs)
+
+    investment = _investment(country, _measure(action))
+
+    details = investment["price_details"]
+    listed_prices = [price["unit_price"] for price in details["prices"]]
+    assert details["method"] == PricingMethod.AVERAGE
+    assert len(listed_prices) > 1
+    assert investment["unit_price"] == pytest.approx(statistics.mean(listed_prices))
+
+
+def test_an_unmatched_material_uses_every_price_and_reports_it(reference_costs):
+    """Pricing another material than the one requested must never be silent."""
+    country, action = _measure_with_several_prices(reference_costs)
+    measure = _measure(action)
+
+    requested = _investment(country, {**measure, "material": UNKNOWN_MATERIAL})
+
+    details = requested["price_details"]
+    assert PricingLimitation.MATERIAL_NOT_MATCHED in details["limitations"]
+    assert details["prices"] == _investment(country, measure)["price_details"]["prices"]
+
+
+def test_an_omitted_material_is_not_reported_as_unmatched(reference_costs):
+    """Clients that never choose a material must not get a warning about one."""
+    country, action = _measure_with_several_prices(reference_costs)
+
+    investment = _investment(country, _measure(action))
+
+    limitations = investment["price_details"]["limitations"]
+    assert PricingLimitation.MATERIAL_NOT_MATCHED not in limitations
