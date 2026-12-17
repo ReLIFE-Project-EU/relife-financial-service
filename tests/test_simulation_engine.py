@@ -122,3 +122,19 @@ def test_warns_when_loan_outlasts_simulation():
 )
 def test_no_warning_without_balance_left_at_end(scheme):
     assert _warnings(scheme) == []
+
+
+def test_tariff_scales_inflow_percentiles_without_changing_other_market_inputs():
+    project = {
+        "capex": 60000, "annual_energy_savings": 27400, "annual_maintenace_cost": 2000,
+        "project_lifetime": 30, "schemes": [("equity", {})], "n_sims": 64,
+    }
+    legacy = get_kpi_results(**project)["equity"]["cashflow_distributions"]
+    override = get_kpi_results(**project, electricity_tariff_eur_per_kwh=0.30)["equity"]["cashflow_distributions"]
+
+    # All years (including padding after year 18) and risk bands scale together.
+    for percentile, inflows in legacy["inflows"].items():
+        assert override["inflows"][percentile] == pytest.approx(
+            [value * 0.30 / 0.246 for value in inflows], rel=1e-12,
+        )
+    assert override["outflows"] == legacy["outflows"]

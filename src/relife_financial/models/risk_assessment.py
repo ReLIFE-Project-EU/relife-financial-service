@@ -9,6 +9,8 @@ from typing import Annotated, Any, Dict, List, Literal, Optional, Union
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from relife_financial.data.enums import AREA_ACTIONS, CAPACITY_ACTIONS, Action
+
 
 class OutputLevel(str, Enum):
     """
@@ -155,33 +157,14 @@ SchemeInput = Annotated[
 # Renovation action model (used for optional CAPEX/OPEX lookup)
 # ─────────────────────────────────────────────────────────────────────────────
 
-_AREA_ACTIONS: frozenset[str] = frozenset({
-    "Wall insulation",
-    "Wall insulation - additional",
-    "Roof insulation - Accessible",
-    "Roof insulation - Makeover",
-    "Floor insulation",
-    "Windows",
-})
-_CAPACITY_ACTIONS: frozenset[str] = frozenset({
-    "Air-water Heat Pump",
-    "Condensing boiler",
-    "PV",
-    "Solar thermal panels",
-})
-
-
-class RenovationAction(BaseModel):
+class RenovationMeasure(BaseModel):
     """A single renovation measure within a package, used for CAPEX/OPEX lookup."""
 
     action: str = Field(
         ...,
         description=(
-            "Renovation work type. Must be one of the 10 supported action names: "
-            "'Wall insulation', 'Wall insulation - additional', "
-            "'Roof insulation - Accessible', 'Roof insulation - Makeover', "
-            "'Floor insulation', 'Windows', "
-            "'Air-water Heat Pump', 'Condensing boiler', 'PV', 'Solar thermal panels'."
+            f"Renovation work type. Must be one of the {len(Action)} supported action names: "
+            f"{', '.join(repr(action.value) for action in Action)}."
         ),
     )
     area_m2: Optional[float] = Field(
@@ -201,18 +184,31 @@ class RenovationAction(BaseModel):
         ),
     )
 
+    @field_validator("action")
+    @classmethod
+    def check_action(cls, name: str) -> str:
+        if name not in set(Action):
+            raise ValueError(
+                f"Unknown action '{name}'. "
+                f"Supported: {sorted(a.value for a in Action)}"
+            )
+        return name
+
+    def require_quantity(self) -> None:
+        """Investment prices need an area or a capacity. Maintenance does not."""
+        action = Action(self.action)
+        if action in AREA_ACTIONS and self.area_m2 is None:
+            raise ValueError(f"area_m2 is required for action '{self.action}'.")
+        if action in CAPACITY_ACTIONS and self.capacity_kw is None:
+            raise ValueError(f"capacity_kw is required for action '{self.action}'.")
+
+
+class RenovationAction(RenovationMeasure):
+    """A measure whose quantity is always required."""
+
     @model_validator(mode="after")
     def check_quantity(self) -> RenovationAction:
-        all_actions = _AREA_ACTIONS | _CAPACITY_ACTIONS
-        if self.action not in all_actions:
-            raise ValueError(
-                f"Unknown action '{self.action}'. "
-                f"Supported: {sorted(all_actions)}"
-            )
-        if self.action in _AREA_ACTIONS and self.area_m2 is None:
-            raise ValueError(f"area_m2 is required for action '{self.action}'.")
-        if self.action in _CAPACITY_ACTIONS and self.capacity_kw is None:
-            raise ValueError(f"capacity_kw is required for action '{self.action}'.")
+        self.require_quantity()
         return self
 
 
@@ -236,6 +232,15 @@ class RiskAssessmentRequest(BaseModel):
         ..., gt=0,
         description="Base annual energy savings estimate (kWh/year). Treated stochastically (P10 = 0.70x).",
         examples=[27400],
+    )
+    electricity_tariff_eur_per_kwh: Optional[float] = Field(
+        default=None, gt=0, allow_inf_nan=False,
+        description=(
+            "Optional first-year median electricity price (EUR/kWh). "
+            "Rescales all existing electricity price scenarios, preserving their relative "
+            "growth and uncertainty. Omit or set to null to retain the existing prices."
+        ),
+        examples=[0.30],
     )
     annual_maintenance_cost: Optional[float] = Field(
         default=None, ge=0,

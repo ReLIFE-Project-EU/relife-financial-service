@@ -1,0 +1,191 @@
+{
+  "country": "Spain",
+  "capex": [
+    {
+      "region": "Madrid",
+      "action": "Wall insulation",
+      "material": "XPS",
+      "thickness_cm": 4,
+      "lambda_mk_per_w": 0.034,
+      "unit": "EUR/m2",
+      "unit_price": 73.55,
+      "source": "Instituto Valenciano de la Edificación. Base de Datos de Construcción. ENTA.1abcaaa. 2024 ",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Wall insulation - additional",
+      "material": "XPS",
+      "thickness_cm": 2,
+      "lambda_mk_per_w": 0.034,
+      "unit": "EUR/m2",
+      "unit_price": 2.95,
+      "source": "ENTA.1abcaaa Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Wall insulation",
+      "material": "EPS",
+      "thickness_cm": 4,
+      "lambda_mk_per_w": 0.036,
+      "unit": "EUR/m2",
+      "unit_price": 78.65,
+      "source": "ENTA.1bbcaaa Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Wall insulation - additional",
+      "material": "EPS",
+      "thickness_cm": 2,
+      "lambda_mk_per_w": 0.036,
+      "unit": "EUR/m2",
+      "unit_price": 3.95,
+      "source": "ENTA.1bbcaaa Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Roof insulation - Accessible",
+      "material": "MW",
+      "thickness_cm": 4,
+      "lambda_mk_per_w": 0.039,
+      "unit": "EUR/m2",
+      "unit_price": 171.14,
+      "source": "EQAV.2aaaa Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Roof insulation - Makeover",
+      "material": "XPS",
+      "thickness_cm": 10,
+      "lambda_mk_per_w": 0.029,
+      "unit": "EUR/m2",
+      "unit_price": 173.47,
+      "source": "EQAV.2ahaa EQAV.2aaaa Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Roof insulation - Makeover",
+      "material": "EPS",
+      "thickness_cm": 10,
+      "lambda_mk_per_w": 0.034,
+      "unit": "EUR/m2",
+      "unit_price": 184.33,
+      "source": "EQAV.2alaa EQAV.2aaaa Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Floor insulation",
+      "material": "MW",
+      "thickness_cm": 3,
+      "lambda_mk_per_w": 0.036,
+      "unit": "EUR/m2",
+      "unit_price": 9.87,
+      "source": "Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Floor insulation",
+      "material": "XPS",
+      "thickness_cm": 4,
+      "lambda_mk_per_w": 0.027,
+      "unit": "EUR/m2",
+      "unit_price": 14.88,
+      "source": "Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Floor insulation",
+      "material": "EPS",
+      "thickness_cm": 4,
+      "lambda_mk_per_w": 0.034,
+      "unit": "EUR/m2",
+      "unit_price": 13.12,
+      "source": "Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Windows",
+      "material": "PVC",
+      "uw_w_per_m2k": 1.3,
+      "unit": "EUR/m2",
+      "unit_price": 349.94,
+      "source": "Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Windows",
+      "material": "Al",
+      "unit": "EUR/m2",
+      "unit_price": 318.73,
+      "source": "Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Windows",
+      "material": "Wood",
+      "uw_w_per_m2k": 1.1,
+      "unit": "EUR/m2",
+      "unit_price": 560.03,
+      "source": "Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Air-water Heat Pump",
+      "power_kw": 4,
+      "unit": "EUR/kW",
+      "unit_price": 1087.5,
+      "listed_price_eur": 4350,
+      "source": "Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Condensing boiler",
+      "power_kw": 20,
+      "unit": "EUR/kW",
+      "unit_price": 168.75,
+      "listed_price_eur": 3375,
+      "source": "Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "PV",
+      "power_kw": 4,
+      "unit": "EUR/kW",
+      "unit_price": 1112.5,
+      "listed_price_eur": 4450,
+      "source": "Instituto Valenciano de la Edificación. Base de Datos de Construcción. 2024",
+      "source_link": "https://bdc.f-ive.es/"
+    },
+    {
+      "region": "Madrid",
+      "action": "Solar thermal panels",
+      "power_kw": 4.2,
+      "unit": "EUR/kW",
+      "unit_price": 566.5952380952381,
+      "listed_price_eur": 2379.7,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 285.2954775058733,
+    "Condensing boiler": 167.91677378491707,
+    "PV": 84.86162832837886,
+    "Solar thermal panels": 38.25988715434133
+  }
+}

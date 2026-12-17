@@ -10,7 +10,7 @@ This service estimates the financial returns and risks of building renovation in
 
 Output detail ranges from homeowner summaries to distributions for professional analysis.
 
-See the [risk-assessment guide](docs/RISK_ASSESSMENT_API_FRONTEND_CHANGELOG.md) and [property-valuation guide](docs/ARV_API_FRONTEND_CHANGELOG.md) for inputs and outputs.
+See the [risk-assessment API reference](docs/API_ARCHITECTURE.md#api-1--risk-assessment-post-risk-assessment) and [property-valuation guide](docs/ARV_API_FRONTEND_CHANGELOG.md) for inputs and outputs.
 
 ## Run locally
 
@@ -25,4 +25,20 @@ Open [API documentation](http://localhost:9090/docs); `GET /health` checks avail
 
 Calculation requests require `SUPABASE_URL`, `SUPABASE_KEY`, `KEYCLOAK_CLIENT_ID`, and `KEYCLOAK_CLIENT_SECRET` in the environment, even without an authentication token. Keep credentials server-side. See [configuration](src/relife_financial/config/settings.py) for authentication defaults.
 
-Run tests with `uv run --frozen pytest`. Licensed under [EUPL-1.2](LICENSE).
+Run tests with `uv run --frozen pytest`.
+
+## CAPEX and OPEX reference data
+
+The [reference dataset](src/relife_financial/data/countries/) lists prices by country and [renovation measure](src/relife_financial/data/enums.py). `POST /risk-assessment` uses these prices when a request omits CAPEX, OPEX or both.
+
+- **CAPEX** is the upfront investment. Insulation and window prices vary by material and are quoted per m². Equipment prices are fixed or quoted per kW.
+- **OPEX** is the annual maintenance cost. Each equipment type has a flat rate regardless of capacity.
+
+Each country has one JSON file named after its two-letter code, such as [ES.json](src/relife_financial/data/countries/ES.json) for Spain. Update prices in the country’s file and cite the source of each new quote.
+
+Check your changes with `uv run --frozen pytest tests/test_cost_datasets.py`.
+
+> [!NOTE]
+> The original prices came from the archived [CAPEX](archive/capex-opex/ReLIFE_CAPEX.xlsx) and [OPEX](archive/capex-opex/ReLIFE_OPEX.xlsx) Excel workbooks. The API now reads reference costs from the per-country JSON files.
+
+Licensed under [EUPL-1.2](LICENSE).

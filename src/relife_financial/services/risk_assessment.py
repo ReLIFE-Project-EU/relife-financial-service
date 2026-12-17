@@ -22,7 +22,7 @@ from simulation_engine import (
     get_kpi_results,
 )
 
-from ..data.lookup import compute_capex, compute_opex
+from ..data.lookup import compute_capex_breakdown, compute_opex
 from ..models.risk_assessment import (
     OutputLevel,
     RiskAssessmentRequest,
@@ -94,8 +94,10 @@ async def perform_risk_assessment(request: RiskAssessmentRequest) -> RiskAssessm
     capex_from_lookup = request.capex is None
     opex_from_lookup = request.annual_maintenance_cost is None
 
+    capex_breakdown = None
     if capex_from_lookup:
-        capex = compute_capex(request.country, request.renovation_actions)
+        capex_breakdown = compute_capex_breakdown(request.country, request.renovation_actions)
+        capex = sum((row["cost"] for row in capex_breakdown), 0.0)
     else:
         capex = request.capex
 
@@ -123,6 +125,7 @@ async def perform_risk_assessment(request: RiskAssessmentRequest) -> RiskAssessm
             schemes=schemes,
             n_sims=10000,
             seed=42,
+            electricity_tariff_eur_per_kwh=request.electricity_tariff_eur_per_kwh,
         )
     except SchemeConfigurationError as exc:
         raise ValueError(str(exc)) from exc
@@ -162,5 +165,7 @@ async def perform_risk_assessment(request: RiskAssessmentRequest) -> RiskAssessm
         "indicators_requested":     request.indicators,
         "n_sims":                   10000,
     })
+    if capex_breakdown is not None:
+        metadata["capex_breakdown"] = capex_breakdown
 
     return RiskAssessmentResponse(results=results, metadata=metadata)

@@ -72,17 +72,9 @@ routes/risk_assessment.py
 
 ### Input Model — `RiskAssessmentRequest`
 
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `capex` | `float` | Yes | Capital expenditure in € |
-| `annual_energy_savings` | `float` | Yes | kWh/year saved (from energy API) |
-| `annual_maintenance_cost` | `float` | Yes | Annual O&M cost in € |
-| `project_lifetime` | `int` (1–30) | Yes | Evaluation horizon in years |
-| `schemes` | `list[SchemeInput]` | Yes | One or more financing schemes (discriminated union on `scheme_type`). 12 types across 4 families. See [RISK_ASSESSMENT_API_FRONTEND_CHANGELOG.md](RISK_ASSESSMENT_API_FRONTEND_CHANGELOG.md) for the full parameter table |
-| `output_level` | `enum` | Yes | `private` / `professional` / `public` / `complete` |
-| `indicators` | `list[str]` | No (default all) | Any subset of `["IRR","NPV","PBP","DPP","ROI"]` |
+See the [request models](../src/relife_financial/models/risk_assessment.py) or open [FastAPI’s interactive schema](http://localhost:9090/docs) on a running service for the fields required by each financing scheme.
 
-> **Note:** `output_level` is set by the *frontend tool*, not the end-user. It controls how much detail is returned per scheme.
+Supply `capex` and `annual_maintenance_cost` directly or provide `country` and `renovation_actions` to look up either missing amount. For CAPEX, the API multiplies area or capacity by the unit price. A listed equipment price adds no extra charge. A fixed price, such as Slovakia’s condensing boiler, applies once regardless of capacity.
 
 ### Monte Carlo Simulation — How It Works
 
@@ -109,7 +101,7 @@ routes/risk_assessment.py
 
 ### Output — `RiskAssessmentResponse`
 
-The response contains `results` (one entry per scheme) and a `metadata` object.
+The response contains `results` (one entry per scheme) and a `metadata` object. When the API looks up CAPEX, `metadata.capex_breakdown` lists each measure in request order. Its costs sum to `metadata.capex`. The [cost lookup tests](../tests/test_cost_lookup_api.py) show a mixed package and both missing-price errors. The [chart examples](../tests/test_visualization_data.py) show how to read each scheme’s cash flows and histograms.
 
 **`results` structure** — keyed by `scheme_type`:
 

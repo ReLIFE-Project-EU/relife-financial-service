@@ -1,0 +1,104 @@
+{
+  "country": "Denmark",
+  "capex": [
+    {
+      "region": "General",
+      "action": "Wall insulation",
+      "material": "MW",
+      "thickness_cm": 20,
+      "lambda_mk_per_w": 0.03,
+      "unit": "EUR/m2",
+      "unit_price": 302.42,
+      "source": "Kragh, J., Rose, J., & Aggerholm, S. Cost-optimal levels of minimum energy performance requirements in the Danish Building Regulations (3). 2023 https://vbn.aau.dk/en/publications/b70d844a-bf8e-483a-8895-9f90f1100262",
+      "source_link": "https://vbn.aau.dk/en/publications/b70d844a-bf8e-483a-8895-9f90f1100262"
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation - additional",
+      "unit": "EUR/m2",
+      "unit_price": null
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Accessible",
+      "material": "MW",
+      "thickness_cm": 30,
+      "lambda_mk_per_w": 0.036,
+      "unit": "EUR/m2",
+      "unit_price": 77.3,
+      "source": "byggefokus.dk. Isolering af tag: Guide & oversigt. 2025 ",
+      "source_link": "https://byggefokus.dk/isolering-af-tag/"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Makeover",
+      "unit": "EUR/m2",
+      "unit_price": null
+    },
+    {
+      "region": "General",
+      "action": "Floor insulation",
+      "material": "XPS",
+      "thickness_cm": 25,
+      "lambda_mk_per_w": 0.034,
+      "unit": "EUR/m2",
+      "unit_price": 211,
+      "source": "Gulvlaegger.dk. Isolering af gulv: Prøv vores prisberegner for 2025 og få et fast tilbud. 2025",
+      "source_link": "https://gulvlaegger.dk/isolering-af-gulv/#f1p2"
+    },
+    {
+      "region": "General",
+      "action": "Windows",
+      "unit": "EUR/m2",
+      "unit_price": 801,
+      "source": "Kragh, J., Rose, J., & Aggerholm, S. Cost-optimal levels of minimum energy performance requirements in the Danish Building Regulations (3). 2023",
+      "source_link": "https://vbn.aau.dk/en/publications/b70d844a-bf8e-483a-8895-9f90f1100262"
+    },
+    {
+      "region": "General",
+      "action": "Air-water Heat Pump",
+      "power_kw": 7,
+      "unit": "EUR/kW",
+      "unit_price": 1838.3757142857141,
+      "listed_price_eur": 12868.63,
+      "source": "Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants"
+    },
+    {
+      "region": "General",
+      "action": "Condensing boiler",
+      "power_kw": 14,
+      "unit": "EUR/kW",
+      "unit_price": 310.7992857142857,
+      "listed_price_eur": 4351.19,
+      "source": "Kragh, J., Rose, J., & Aggerholm, S. Cost-optimal levels of minimum energy performance requirements in the Danish Building Regulations (3). 2023",
+      "source_link": "https://vbn.aau.dk/en/publications/b70d844a-bf8e-483a-8895-9f90f1100262"
+    },
+    {
+      "region": "General",
+      "action": "PV",
+      "unit": "EUR/kW",
+      "unit_price": 1320,
+      "source": "SolarPowerEurope, EU Solar Jobs Report, 2025",
+      "source_link": "infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07",
+      "source_hyperlink": "https://www.infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07"
+    },
+    {
+      "region": "General",
+      "action": "Solar thermal panels",
+      "power_kw": 4.2,
+      "unit": "EUR/kW",
+      "unit_price": 740.4571428571428,
+      "listed_price_eur": 3109.92,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 350.00000000000006,
+    "Condensing boiler": 205.99999999999994,
+    "PV": 100.2,
+    "Solar thermal panels": 50.0
+  }
+}

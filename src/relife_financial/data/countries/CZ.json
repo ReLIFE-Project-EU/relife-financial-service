@@ -1,0 +1,121 @@
+{
+  "country": "Czech Republic",
+  "capex": [
+    {
+      "region": "General",
+      "action": "Wall insulation",
+      "material": "EPS",
+      "thickness_cm": 8,
+      "lambda_mk_per_w": 0.038,
+      "unit": "EUR/m2",
+      "unit_price": 71.24,
+      "source": "RTS. Cenová soustava RTS DATA. 62230003 Zateplení tepelně izolačním systémem z polystyrénu. 2025 ",
+      "source_link": "https://rtscloud.cz/App/RTS-Data/"
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation - additional",
+      "material": "EPS",
+      "lambda_mk_per_w": 0.038,
+      "unit": "EUR/m2",
+      "unit_price": 2.26,
+      "source": "RTS. Cenová soustava RTS DATA. 62230003 Zateplení tepelně izolačním systémem z polystyrénu. 2025 ",
+      "source_link": "https://rtscloud.cz/App/RTS-Data/"
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation",
+      "material": "MW",
+      "thickness_cm": 8,
+      "lambda_mk_per_w": 0.041,
+      "unit": "EUR/m2",
+      "unit_price": 91.6,
+      "source": "RTS. Cenová soustava RTS DATA. 62230003 Zateplení tepelně izolačním systémem z polystyrénu. 2025 "
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation - additional",
+      "material": "MW",
+      "lambda_mk_per_w": 0.041,
+      "unit": "EUR/m2",
+      "unit_price": 5.6,
+      "source": "RTS. Cenová soustava RTS DATA. 62230003 Zateplení tepelně izolačním systémem z polystyrénu. 2025 "
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Accessible",
+      "material": "EPS",
+      "thickness_cm": 24,
+      "unit": "EUR/m2",
+      "unit_price": 37,
+      "source": "Own estimation"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Makeover",
+      "unit": "EUR/m2",
+      "unit_price": null
+    },
+    {
+      "region": "General",
+      "action": "Floor insulation",
+      "unit": "EUR/m2",
+      "unit_price": 42,
+      "source": "Own estimation"
+    },
+    {
+      "region": "General",
+      "action": "Windows",
+      "unit": "EUR/m2",
+      "unit_price": 384,
+      "source": "Own estimation"
+    },
+    {
+      "region": "General",
+      "action": "Air-water Heat Pump",
+      "power_kw": 7,
+      "unit": "EUR/kW",
+      "unit_price": 1403.517142857143,
+      "listed_price_eur": 9824.62,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en",
+      "source_hyperlink": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants"
+    },
+    {
+      "region": "General",
+      "action": "Condensing boiler",
+      "power_kw": 14,
+      "unit": "EUR/kW",
+      "unit_price": 237.28071428571428,
+      "listed_price_eur": 3321.93,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    },
+    {
+      "region": "General",
+      "action": "PV",
+      "unit": "EUR/kW",
+      "unit_price": 860,
+      "source": "SolarPowerEurope, EU Solar Jobs Report, 2025",
+      "source_link": "infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07",
+      "source_hyperlink": "https://www.infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07"
+    },
+    {
+      "region": "General",
+      "action": "Solar thermal panels",
+      "power_kw": 4.2,
+      "unit": "EUR/kW",
+      "unit_price": 516.8095238095237,
+      "listed_price_eur": 2170.6,
+      "source": "Own estimation based on: Danish Energy Agency, Data Sheets for Individual Heating Installations, 2025 ; EUROSTAT, Labour cost for LCI (compensation of employees plus taxes minus subsidies), 2024 ; EUROSTAT, Price level indices, 2024 ",
+      "source_link": "https://ens.dk/en/analyses-and-statistics/technology-data-individual-heating-plants; https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev__custom_20768188/bookmark/table?lang=en&bookmarkId=c29d3a2d-e454-4fc2-a6fb-f280216adaec&c=1774862376000 ; https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 267.20915334754807,
+    "Condensing boiler": 157.27168232676104,
+    "PV": 80.67665179360957,
+    "Solar thermal panels": 34.897991769634416
+  }
+}

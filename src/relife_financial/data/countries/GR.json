@@ -1,0 +1,121 @@
+{
+  "country": "Greece",
+  "capex": [
+    {
+      "region": "General",
+      "action": "Wall insulation",
+      "material": "EPS",
+      "thickness_cm": 7,
+      "lambda_mk_per_w": 0.035,
+      "unit": "EUR/m2",
+      "unit_price": 40.12,
+      "source": "Β. Καλεντζιδης et al. Τιμολόγιο Δημοπράτησης Δήμου Ορεστιάδας Αρ.Μελέτης 14/2018. 2020",
+      "source_link": "https://www.orestiada.gr/wp-content/uploads/2020/05/07a.TimologioEAKS.pdf"
+    },
+    {
+      "region": "General",
+      "action": "Wall insulation - additional",
+      "unit": "EUR/m2",
+      "unit_price": null
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Accessible",
+      "material": "XPS",
+      "thickness_cm": 5,
+      "lambda_mk_per_w": 0.0345,
+      "unit": "EUR/m2",
+      "unit_price": 14.5,
+      "source": "79.46 Γενική γραμματεία Ενέργειας και Ορυκτών Πρώτων Υλών. Τεχνική οδηγία Τεχνικού Επιμελητηρίου Ελλάδας Τ.Ο.Τ.Ε.Ε. 20701-2/2017. Θερμοφυσικές ιδιότητες δομικών υλικών και έλεγχος της θερμομονωτικής επάρκειας των κτηρίων. 2017 ",
+      "source_link": "http://www.kenak.gr/files/TOTEE_20701-2_2017.pdf"
+    },
+    {
+      "region": "General",
+      "action": "Roof insulation - Makeover",
+      "material": "XPS",
+      "thickness_cm": 5,
+      "lambda_mk_per_w": 0.0345,
+      "unit": "EUR/m2",
+      "unit_price": 154.35,
+      "source": "Ελληνικη δη μοκρατια υπουργειο υποδομων και μεταφορων γενικη γραμματεια υποδομων. Κανονισμός Περιγραφικών Τιμολογίων εργασιών. 2017 ",
+      "source_link": "https://search.et.gr/el/fek/?fekId=551745"
+    },
+    {
+      "region": "General",
+      "action": "Floor insulation",
+      "material": "MW",
+      "thickness_cm": 5,
+      "lambda_mk_per_w": 0.038,
+      "unit": "EUR/m2",
+      "unit_price": 93.2,
+      "source": "Ελληνικη δη μοκρατια υπουργειο υποδομων και μεταφορων γενικη γραμματεια υποδομων. Κανονισμός Περιγραφικών Τιμολογίων εργασιών. 2017 https://search.et.gr/el/fek/?fekId=551745",
+      "source_link": "https://search.et.gr/el/fek/?fekId=551745"
+    },
+    {
+      "region": "General",
+      "action": "Windows",
+      "material": "Al with TB",
+      "uw_w_per_m2k": 2.6,
+      "unit": "EUR/m2",
+      "unit_price": 384,
+      "source": "Ελληνικη δη μοκρατια υπουργειο υποδομων και μεταφορων γενικη γραμματεια υποδομων. Κανονισμός Περιγραφικών Τιμολογίων εργασιών. 2017 https://search.et.gr/el/fek/?fekId=551745",
+      "source_link": "https://search.et.gr/el/fek/?fekId=551745"
+    },
+    {
+      "region": "General",
+      "action": "Windows",
+      "material": "Wood",
+      "uw_w_per_m2k": 2.8,
+      "unit": "EUR/m2",
+      "unit_price": 173,
+      "source": "Own estimation"
+    },
+    {
+      "region": "General",
+      "action": "Air-water Heat Pump",
+      "power_kw": 5,
+      "unit": "EUR/kW",
+      "unit_price": 184.35399999999998,
+      "listed_price_eur": 921.77,
+      "source": "Αριστοτελειο Πανεπιστημιο Θεσσαλονικησ. Τιμολόγιο Δημοπράτησης Αναβάθμιση του Εργαστηρίου Ανάπτυξης . 2017 https://www.auth.gr/wp-content/uploads/espa_kthniatrikh_2._timologio_1.pdf",
+      "source_link": "https://www.auth.gr/wp-content/uploads/espa_kthniatrikh_2._timologio_1.pdf"
+    },
+    {
+      "region": "General",
+      "action": "Condensing boiler",
+      "power_kw": 28,
+      "unit": "EUR/kW",
+      "unit_price": 74.42999999999999,
+      "listed_price_eur": 2084.04,
+      "source": "Αριστοτελειο Πανεπιστημιο Θεσσαλονικησ. Τιμολόγιο Δημοπράτησης Δήμου Θεσσαλονίκης Αρ_Μελέτης ΔΚΣ 01-2020. 2021 ",
+      "source_link": "https://thessaloniki.gr/wp-content/uploads/2021/05/2021-077_%CE%A4%CE%99%CE%9C%CE%9F%CE%9B%CE%9F%CE%93%CE%99%CE%9F-%CE%9C%CE%95%CE%9B%CE%95%CE%A4%CE%97%CE%A3.pdf"
+    },
+    {
+      "region": "General",
+      "action": "PV",
+      "unit": "EUR/kW",
+      "unit_price": 810,
+      "source": "SolarPowerEurope, EU Solar Jobs Report, 2025",
+      "source_link": "infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07",
+      "source_hyperlink": "https://www.infobuildenergia.it/wp-content/uploads/2023/09/20250930_Report_EU_Solar_Jobs_Report_2025_Lits_ff3059f845.pdf?utm_source=chatgpt.com#page=7.07"
+    },
+    {
+      "region": "General",
+      "action": "Solar thermal panels",
+      "power_kw": 4.2,
+      "unit": "EUR/kW",
+      "unit_price": 510.1214285714286,
+      "listed_price_eur": 2142.51,
+      "source": "Αριστοτελειο Πανεπιστημιο Θεσσαλονικησ. Τιμολόγιο Δημοπράτησης Αναβάθμιση της νέας Φιλοσοφικής. 2021 ",
+      "source_link": "https://www.auth.gr/wp-content/uploads/2.-sign-%CE%A4%CE%99%CE%9C%CE%9F%CE%9B%CE%9F%CE%93%CE%99%CE%9F-%CE%94%CE%97%CE%9C%CE%9F%CE%A0%CE%A1%CE%91%CE%A4%CE%97%CE%A3%CE%97%CE%A3.pdf  ",
+      "source_hyperlink": "https://www.auth.gr/wp-content/uploads/2.-sign-%CE%A4%CE%99%CE%9C%CE%9F%CE%9B%CE%9F%CE%93%CE%99%CE%9F-%CE%94%CE%97%CE%9C%CE%9F%CE%A0%CE%A1%CE%91%CE%A4%CE%97%CE%A3%CE%97%CE%A3.pdf"
+    }
+  ],
+  "absent": [],
+  "annual_cost_eur": {
+    "Air-water Heat Pump": 265.1942519121535,
+    "Condensing boiler": 156.08576937106076,
+    "PV": 80.30868380878275,
+    "Solar thermal panels": 34.446454521161
+  }
+}
